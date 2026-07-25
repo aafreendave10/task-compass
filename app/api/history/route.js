@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import { db } from '@/lib/db';
-import { histories } from '@/drizzle/schema';
+import { db } from '../../../lib/db';
+import { histories } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 
 // POST: Save a history entry
