@@ -12,6 +12,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+  // ✅ NEW: Sidebar refresh key
+  const [sidebarKey, setSidebarKey] = useState(0);
 
   // Handle selecting a history item
   const handleSelectHistory = (item) => {
@@ -62,6 +64,8 @@ export default function Home() {
                 }),
               });
               console.log('✅ History saved!');
+              // ✅ Refresh the sidebar
+              setSidebarKey(prev => prev + 1);
             } catch (saveError) {
               console.log('⚠️ Auto-save failed, but user still sees their tasks');
             }
@@ -103,8 +107,8 @@ export default function Home() {
 
   return (
     <div className="flex h-screen w-full">
-      {/* Sidebar */}
-      <Sidebar onSelectHistory={handleSelectHistory} />
+      {/* Sidebar with key for refresh */}
+      <Sidebar key={sidebarKey} onSelectHistory={handleSelectHistory} />
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto bg-gray-50 py-12 px-4">

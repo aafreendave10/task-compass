@@ -5,3 +5,13 @@
 body {
   background: #f9fafb;
 }
+
+/* Hide Vercel toolbar overlay */
+#vercel-toolbar {
+  display: none !important;
+}
+
+/* Hide the Vercel badge if present */
+.vercel-toolbar {
+  display: none !important;
+}
