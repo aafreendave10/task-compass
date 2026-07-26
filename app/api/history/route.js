@@ -18,6 +18,7 @@ export async function POST(request) {
       userId: userId,
       syllabusText: syllabusText,
       tasks: JSON.stringify(tasks),
+      createdAt: new Date(),
     });
 
     return NextResponse.json({ success: true });

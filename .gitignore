@@ -1,9 +1,6 @@
 node_modules/
 .next/
 .env.local
-echo "node_modules/
-.next/
-.env.local
 .DS_Store
 *.log
-.vercel" > .gitignore
+.vercel

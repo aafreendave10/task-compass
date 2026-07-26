@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { SignInButton, SignUpButton, UserButton, useUser } from '@clerk/nextjs';
-import Link from 'next/link';
 import Sidebar from './components/Sidebar';
 
 export default function Home() {

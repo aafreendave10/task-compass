@@ -6,5 +6,5 @@ export const histories = sqliteTable('histories', {
   userId: text('user_id').notNull(),
   syllabusText: text('syllabus_text').notNull(),
   tasks: text('tasks').notNull(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).defaultNow(),
+  createdAt: integer('created_at', { mode: 'timestamp' }),
 });

@@ -10,7 +10,6 @@ export default function Sidebar({ onSelectHistory }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Fetch history when user is signed in
   useEffect(() => {
     if (!isSignedIn) {
       setLoading(false);
@@ -36,10 +35,9 @@ export default function Sidebar({ onSelectHistory }) {
     fetchHistory();
   }, [isSignedIn]);
 
-  // If not signed in, show a message
   if (!isSignedIn) {
     return (
-      <div className="w-64 bg-gray-50 border-r border-gray-200 h-screen p-4 flex flex-col">
+      <div className="w-72 bg-gray-50 border-r border-gray-200 h-screen p-4 flex flex-col">
         <div className="mb-6">
           <h2 className="text-lg font-bold text-gray-800">📚 Task Compass</h2>
         </div>
@@ -52,10 +50,9 @@ export default function Sidebar({ onSelectHistory }) {
     );
   }
 
-  // Loading state
   if (loading) {
     return (
-      <div className="w-64 bg-gray-50 border-r border-gray-200 h-screen p-4 flex flex-col">
+      <div className="w-72 bg-gray-50 border-r border-gray-200 h-screen p-4 flex flex-col">
         <div className="mb-6">
           <h2 className="text-lg font-bold text-gray-800">📚 Task Compass</h2>
         </div>
@@ -67,8 +64,7 @@ export default function Sidebar({ onSelectHistory }) {
   }
 
   return (
-    <div className="w-64 bg-gray-50 border-r border-gray-200 h-screen p-4 flex flex-col">
-      {/* Header */}
+    <div className="w-72 bg-gray-50 border-r border-gray-200 h-screen p-4 flex flex-col">
       <div className="mb-6">
         <Link href="/">
           <h2 className="text-lg font-bold text-gray-800 hover:text-blue-600 cursor-pointer">
@@ -78,7 +74,6 @@ export default function Sidebar({ onSelectHistory }) {
         <p className="text-xs text-gray-400 mt-1">Your history</p>
       </div>
 
-      {/* History List */}
       <div className="flex-1 overflow-y-auto">
         {error && (
           <div className="text-sm text-red-600 bg-red-50 p-2 rounded-md mb-4">
@@ -95,13 +90,12 @@ export default function Sidebar({ onSelectHistory }) {
         ) : (
           <div className="space-y-2">
             {histories.map((item) => {
-              // Parse tasks to get a preview
               let taskPreview = '';
               try {
                 const tasks = JSON.parse(item.tasks);
                 if (tasks.length > 0) {
-                  taskPreview = tasks.slice(0, 2).map(t => t.title).join(', ');
-                  if (tasks.length > 2) taskPreview += ` +${tasks.length - 2} more`;
+                  taskPreview = tasks.slice(0, 3).map(t => t.title).join(', ');
+                  if (tasks.length > 3) taskPreview += ` +${tasks.length - 3} more`;
                 }
               } catch (e) {
                 taskPreview = 'View tasks';
@@ -120,7 +114,11 @@ export default function Sidebar({ onSelectHistory }) {
                     {taskPreview || 'No tasks'}
                   </div>
                   <div className="text-xs text-gray-400 mt-1">
-                    {new Date(item.createdAt).toLocaleDateString()}
+                    {new Date(item.createdAt).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
                   </div>
                 </button>
               );
@@ -129,13 +127,15 @@ export default function Sidebar({ onSelectHistory }) {
         )}
       </div>
 
-      {/* Footer */}
       <div className="mt-4 pt-4 border-t border-gray-200">
-        <Link href="/">
-          <button className="w-full text-sm bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition">
-            ➕ New Chat
-          </button>
-        </Link>
+        <button
+          onClick={() => {
+            window.location.href = '/';
+          }}
+          className="w-full text-sm bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition"
+        >
+          ➕ New Chat
+        </button>
       </div>
     </div>
   );
