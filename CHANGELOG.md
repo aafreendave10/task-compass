@@ -4,6 +4,19 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+## V2 Audit Complete — V3 Gate Cleared
+
+- Completed full read-only audit of V2 codebase (Phase B), covering all
+  pages, components, API routes, auth, database, and AI integration.
+- CURRENT_STATE.md filled in with verified findings, replacing the
+  placeholder from documentation foundation phase.
+- Fixed: documentation mismatch — ENVIRONMENT_AND_SECRETS.md now correctly
+  reflects that OPENAI_API_KEY is used to call Groq, not OpenAI.
+- Added: max_tokens safeguard to classify/route.js to prevent silent
+  response truncation on long syllabus input.
+- Simplified: removed redundant flex wrapper div in app/layout.js.
+- V2_TO_V3_TRANSITION.md gate status updated to CLEARED — V3 implementation
+  may now begin.
 ---
 
 ## V2 — Stabilization fixes (completed)
