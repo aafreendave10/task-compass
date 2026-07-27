@@ -3,6 +3,16 @@
 Format for each entry: Decision / Context / Options Considered / Chosen Option / Reason / Impact
 
 ---
+## Decision: Keep env variable name as OPENAI_API_KEY despite using Groq
+- Context: classify/route.js uses the `openai` npm package pointed at Groq's
+  OpenAI-compatible endpoint. The env variable is named OPENAI_API_KEY, which
+  is misleading since Groq is the actual provider.
+- Options: rename the variable to GROQ_API_KEY (touches .env.local and Vercel
+  settings); or keep the existing name and just document it clearly.
+- Chosen option: keep OPENAI_API_KEY as-is.
+- Reason: renaming provides no functional benefit and risks breaking the
+  live deployment if a value is missed during the rename.
+- Impact: ENVIRONMENT_AND_SECRETS.md updated to clarify this is Groq, not OpenAI.
 
 ## Decision: Stop chasing "unlimited AI" tools; use one steady workflow instead
 - Context: Cycled through DeepSeek (hallucinated in v2), Cursor (free tier ran

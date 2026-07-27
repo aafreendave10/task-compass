@@ -8,7 +8,7 @@ names and what they're for. Actual values live only in `.env.local`
 
 | Variable Name | Used For | Where It's Used |
 |---|---|---|
-| `GROQ_API_KEY` | Calling Groq's AI to classify/decode syllabus text into tasks | `app/api/classify/route.js` |
+| `OPENAI_API_KEY` | Calling Groq's AI (via OpenAI-compatible endpoint) to classify/decode syllabus text into tasks | `app/api/classify/route js` |
 | `TURSO_DATABASE_URL` | Connecting to the Turso database | `lib/db.js` |
 | `TURSO_AUTH_TOKEN` | Authenticating the Turso database connection | `lib/db.js` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk auth — public-facing key, safe to expose to the browser | Clerk setup (likely `middleware.ts` / app config) |

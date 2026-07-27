@@ -11,10 +11,7 @@ export default function RootLayout({ children }) {
     <ClerkProvider>
       <html lang="en">
         <body className="bg-gray-50">
-          <div className="flex h-screen">
-            {/* Sidebar is now inside each page */}
-            {children}
-          </div>
+          {children}
         </body>
       </html>
     </ClerkProvider>
