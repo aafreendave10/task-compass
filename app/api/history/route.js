@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { db } from '../../../lib/db';
 import { histories } from '../../../drizzle/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 
 // POST: Save a history entry
 export async function POST(request) {
@@ -42,5 +42,59 @@ export async function GET(request) {
   } catch (error) {
     console.error('Error fetching history:', error);
     return NextResponse.json({ error: 'Failed to fetch history' }, { status: 500 });
+  }
+}
+
+// PATCH: Rename a history entry
+export async function PATCH(request) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id, title } = await request.json();
+
+    if (!id || !title || title.trim().length === 0) {
+      return NextResponse.json(
+        { error: 'A valid id and non-empty title are required.' },
+        { status: 400 }
+      );
+    }
+
+    await db
+      .update(histories)
+      .set({ title: title.trim() })
+      .where(and(eq(histories.id, id), eq(histories.userId, userId)));
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error renaming history:', error);
+    return NextResponse.json({ error: 'Failed to rename history' }, { status: 500 });
+  }
+}
+
+// DELETE: Delete a history entry
+export async function DELETE(request) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await request.json();
+
+    if (!id) {
+      return NextResponse.json({ error: 'An id is required.' }, { status: 400 });
+    }
+
+    await db
+      .delete(histories)
+      .where(and(eq(histories.id, id), eq(histories.userId, userId)));
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting history:', error);
+    return NextResponse.json({ error: 'Failed to delete history' }, { status: 500 });
   }
 }
