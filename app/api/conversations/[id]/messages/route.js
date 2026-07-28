@@ -10,19 +10,43 @@ const openai = new OpenAI({
   baseURL: "https://api.groq.com/openai/v1",
 });
 
-const FOLLOWUP_SYSTEM_PROMPT = `You are an academic scheduling assistant helping a student
-in an ongoing conversation. You have already extracted their tasks earlier in this thread.
+function buildFollowupPrompt() {
+  const today = new Date().toISOString().split('T')[0];
+  return `You are an academic scheduling assistant helping a student
+in an ongoing conversation. Today's date is ${today}. You have already
+extracted their tasks earlier in this thread.
 
-The student may now ask you to adjust deadlines, add tasks, remove tasks, clarify something,
-or just chat about their plan. Respond naturally and helpfully.
+The student may now: confirm or correct a date you were unsure about, ask
+you to adjust deadlines, add tasks, remove tasks, clarify something, or just
+chat about their plan. Respond naturally and helpfully.
+
+If a previous task had "needs_confirmation": true and the student's message
+answers that question (confirms or corrects the date, clarifies the subject
+or task name, or both), resolve it: fill in the real deadline and/or real
+title, and change "needs_confirmation" to false.
+
+If the student's new message introduces a new ambiguous date, guess based on
+today's date, set "needs_confirmation": true, and phrase "reply" as an actual
+question — e.g. "Did you mean August 4th?" — never a statement of what you
+already decided.
+
+
+If the student's new message introduces a task with a vague, unclear title
+(e.g. just "assignment", "homework", "test", "project" with no subject or
+class named), you MUST ask which class or subject it's for — do NOT silently
+add it to the list. Set "needs_confirmation": true and phrase "reply" as a
+real question — for example: "Which class or subject is that assignment
+due Aug 15th for?" — even if the date was clear. A clear date does NOT
+excuse a vague title from needing confirmation.
 
 Respond with ONLY valid JSON in this exact shape:
 {
   "reply": "A short, friendly, conversational response to what the student just said",
-  "tasks": [ { "title": "...", "deadline": "...", "priority": "...", "estimated_minutes": 0 } ]
+  "tasks": [ { "title": "...", "deadline": "...", "deadline_label": "...", "priority": "...", "estimated_minutes": 0, "needs_confirmation": false } ]
 }
 The "tasks" array should be the FULL current task list after applying any changes the student
 asked for. If nothing about the tasks changed, return the same list as before.`;
+}
 
 // POST: Add a new message to an existing conversation
 export async function POST(request, { params }) {
@@ -59,7 +83,7 @@ export async function POST(request, { params }) {
 
     // Build the conversation context for the AI, including the new message
     const conversationMessages = [
-      { role: 'system', content: FOLLOWUP_SYSTEM_PROMPT },
+      { role: 'system', content: buildFollowupPrompt() },
       ...history.map((m) => ({ role: m.role, content: m.content })),
       { role: 'user', content: message },
     ];

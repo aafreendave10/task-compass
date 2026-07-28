@@ -10,19 +10,48 @@ const openai = new OpenAI({
   baseURL: "https://api.groq.com/openai/v1",
 });
 
-const EXTRACTION_SYSTEM_PROMPT = `You are an academic scheduling assistant helping a student.
+function buildExtractionPrompt() {
+  const today = new Date().toISOString().split('T')[0];
+  return `You are an academic scheduling assistant helping a student.
+Today's date is ${today}.
+
 Extract ALL assignments, readings, quizzes, and tasks from the text provided.
 
 Rules:
 1. Extract EVERY task you find. Do not skip any.
-2. If you find a due date, use it. If unsure, mark deadline as "TBD".
-3. For each task include: "title", "deadline", "priority" (High/Medium/Low), "estimated_minutes".
-4. Respond with ONLY valid JSON in this exact shape:
+2. If the text gives an explicit date (e.g. "October 12th", "12/10", "Oct 12"),
+   convert it to YYYY-MM-DD format and set "needs_confirmation": false for the date part.
+3. If the text only gives a relative day name with no explicit date (e.g.
+   "Tuesday", "next week", "this Friday"), calculate your best-guess actual
+   date based on today's date, set "needs_confirmation": true.
+   CRITICAL: your "reply" MUST be phrased as an actual question the student
+   needs to answer — NOT a statement telling them what you already decided.
+   WRONG: "Next Tuesday is August 2nd, so I've added it for August 2nd."
+   RIGHT: "Quick check — by 'Tuesday' did you mean August 2nd?"
+   Do this even if you are confident in your guess. The student must confirm
+   before the date is considered final.
+4. If a date can't be determined at all, set "deadline": "TBD" and
+   "needs_confirmation": true.
+5. Apply the SAME logic to task titles. If the text gives a specific, clear
+   subject or task name (e.g. "Chemistry lab report", "Math test on chapter 4"),
+   use it directly with "needs_confirmation": false for the title.
+   If the text is vague (e.g. just "assignment", "homework", "test", "project"
+   with no subject or detail), keep the vague title but set
+   "needs_confirmation": true, and ask about it in "reply" — for example:
+   "Which class or subject is that assignment due Aug 15th for?"
+6. If BOTH the date and title are ambiguous for the same task, ask about
+   both in one combined, natural-sounding question rather than two separate ones.
+7. For each task include: "title", "deadline" (YYYY-MM-DD or "TBD"),
+   "deadline_label" (a short friendly label like "Tuesday" or "TBD"),
+   "priority" (High/Medium/Low), "estimated_minutes", "needs_confirmation"
+   (true if EITHER the date or the title is still ambiguous).
+8. Respond with ONLY valid JSON in this exact shape:
 {
-  "reply": "A short, friendly one-sentence summary of what you found",
-  "tasks": [ { "title": "...", "deadline": "...", "priority": "...", "estimated_minutes": 0 } ]
+  "reply": "A short, friendly summary, including any clarifying question if needed",
+  "tasks": [ { "title": "...", "deadline": "...", "deadline_label": "...", "priority": "...", "estimated_minutes": 0, "needs_confirmation": false } ]
 }
 If you find no tasks, return an empty tasks array and say so in "reply".`;
+}
 
 // POST: Start a new conversation with a first message
 export async function POST(request) {
@@ -44,7 +73,7 @@ export async function POST(request) {
     const response = await openai.chat.completions.create({
       model: 'llama-3.3-70b-versatile',
       messages: [
-        { role: 'system', content: EXTRACTION_SYSTEM_PROMPT },
+        { role: 'system', content: buildExtractionPrompt() },
         { role: 'user', content: message },
       ],
       temperature: 0.3,
