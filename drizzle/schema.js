@@ -1,10 +1,20 @@
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 
-// This table stores user history
-export const histories = sqliteTable('histories', {
+// A conversation is one thread — e.g. one syllabus session, one assignment session
+export const conversations = sqliteTable('conversations', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   userId: text('user_id').notNull(),
-  syllabusText: text('syllabus_text').notNull(),
-  tasks: text('tasks').notNull(),
+  title: text('title'),
+  type: text('type').notNull().default('syllabus'),
+  createdAt: integer('created_at', { mode: 'timestamp' }),
+});
+
+// A message is one turn in a conversation — either the user or the AI
+export const messages = sqliteTable('messages', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  conversationId: integer('conversation_id').notNull(),
+  role: text('role').notNull(), // 'user' or 'assistant'
+  content: text('content').notNull(),
+  tasks: text('tasks'), // JSON string of extracted tasks, only set on assistant messages that produced tasks
   createdAt: integer('created_at', { mode: 'timestamp' }),
 });
