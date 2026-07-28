@@ -32,7 +32,8 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const conversationId = parseInt(params.id, 10);
+    const { id } = await params;
+    const conversationId = parseInt(id, 10);
     const { message } = await request.json();
 
     if (!message || message.trim().length === 0) {
@@ -119,7 +120,8 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const conversationId = parseInt(params.id, 10);
+    const { id } = await params;
+    const conversationId = parseInt(id, 10);
 
     const [conversation] = await db
       .select()

@@ -6,74 +6,56 @@ import Sidebar from './components/Sidebar';
 
 export default function Home() {
   const { isSignedIn, user } = useUser();
-  const [syllabusText, setSyllabusText] = useState('');
+  const [conversationId, setConversationId] = useState(null);
+  const [chatMessages, setChatMessages] = useState([]); // { role, content, tasks }
   const [tasks, setTasks] = useState([]);
+  const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [infoMessage, setInfoMessage] = useState('');
-  // ✅ NEW: Sidebar refresh key
   const [sidebarKey, setSidebarKey] = useState(0);
 
-  // Handle selecting a history item
-  const handleSelectHistory = (item) => {
-    setSyllabusText(item.syllabusText);
-    try {
-      const parsedTasks = JSON.parse(item.tasks);
-      setTasks(parsedTasks);
-      setError('');
-      setInfoMessage('');
-    } catch (e) {
-      setError('Failed to load this history item.');
-    }
-  };
+  const handleSend = async () => {
+    const text = inputText.trim();
+    if (!text) return;
 
-  const handleDecode = async () => {
-    if (!syllabusText || syllabusText.length < 10) {
-      setError('Please paste a real syllabus (at least 10 characters).');
-      return;
-    }
-
-    setLoading(true);
     setError('');
-    setTasks([]);
-    setInfoMessage('');
+    setLoading(true);
+
+    // Show the user's message immediately, before the AI responds
+    setChatMessages((prev) => [...prev, { role: 'user', content: text }]);
+    setInputText('');
 
     try {
-      const response = await fetch('/api/classify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ syllabusText }),
-      });
+      let response, data;
 
-      const data = await response.json();
+      if (!conversationId) {
+        // First message — start a new conversation
+        response = await fetch('/api/conversations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, type: 'syllabus' }),
+        });
+        data = await response.json();
 
-      if (response.ok) {
-        if (data.tasks && data.tasks.length > 0) {
-          setTasks(data.tasks);
-
-          // Save to history if user is signed in
-          if (isSignedIn && data.tasks && data.tasks.length > 0) {
-            try {
-              await fetch('/api/history', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  syllabusText: syllabusText,
-                  tasks: data.tasks,
-                }),
-              });
-              console.log('✅ History saved!');
-              // ✅ Refresh the sidebar
-              setSidebarKey(prev => prev + 1);
-            } catch (saveError) {
-              console.log('⚠️ Auto-save failed, but user still sees their tasks');
-            }
-          }
-        } else {
-          setInfoMessage(data.message || 'No upcoming tasks found.');
+        if (response.ok) {
+          setConversationId(data.conversationId);
+          setSidebarKey((prev) => prev + 1);
         }
       } else {
-        setError(data.error || 'Failed to decode.');
+        // Follow-up message in an existing conversation
+        response = await fetch(`/api/conversations/${conversationId}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text }),
+        });
+        data = await response.json();
+      }
+
+      if (response.ok) {
+        setChatMessages((prev) => [...prev, { role: 'assistant', content: data.reply, tasks: data.tasks }]);
+        setTasks(data.tasks || []);
+      } else {
+        setError(data.error || 'Something went wrong.');
       }
     } catch (err) {
       setError('Network error. Check your connection.');
@@ -82,163 +64,138 @@ export default function Home() {
     }
   };
 
-  const getPriorityColor = (priority) => {
-    if (priority === 'High') return 'border-l-4 border-red-500 bg-red-50';
-    if (priority === 'Medium') return 'border-l-4 border-yellow-500 bg-yellow-50';
-    return 'border-l-4 border-green-500 bg-green-50';
+  const handleNewChat = () => {
+    setConversationId(null);
+    setChatMessages([]);
+    setTasks([]);
+    setInputText('');
+    setError('');
   };
 
-  const groupTasksByDeadline = (tasks) => {
-    const grouped = {};
-    tasks.forEach(task => {
-      const day = task.deadline || 'TBD';
-      if (!grouped[day]) grouped[day] = [];
-      grouped[day].push(task);
-    });
-    
-    const priorityOrder = { 'High': 0, 'Medium': 1, 'Low': 2 };
-    Object.keys(grouped).forEach(day => {
-      grouped[day].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
-    });
-    
-    return grouped;
+  const handleSelectConversation = async (conversation) => {
+    setError('');
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/conversations/${conversation.id}/messages`);
+      const data = await response.json();
+      if (response.ok) {
+        setConversationId(conversation.id);
+        setChatMessages(
+          data.messages.map((m) => ({
+            role: m.role,
+            content: m.content,
+            tasks: m.tasks ? JSON.parse(m.tasks) : undefined,
+          }))
+        );
+        const lastAssistantMessage = [...data.messages].reverse().find((m) => m.role === 'assistant');
+        setTasks(lastAssistantMessage?.tasks ? JSON.parse(lastAssistantMessage.tasks) : []);
+      } else {
+        setError(data.error || 'Failed to load conversation.');
+      }
+    } catch (err) {
+      setError('Network error loading conversation.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="flex h-screen w-full">
-      {/* Sidebar with key for refresh */}
-      <Sidebar key={sidebarKey} onSelectHistory={handleSelectHistory} />
+      <Sidebar key={sidebarKey} onSelectHistory={handleSelectConversation} onNewChat={handleNewChat} />
+      <main className="flex-1 flex flex-col overflow-hidden bg-gray-50">
+        {/* Header */}
+        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 bg-white">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">📚 Task Compass</h1>
+          </div>
+          <div className="flex gap-4 items-center">
+            {!isSignedIn ? (
+              <>
+                <SignInButton mode="modal">
+                  <button className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300">Login</button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Sign Up</button>
+                </SignUpButton>
+              </>
+            ) : (
+              <div className="flex items-center gap-4">
+                <span className="text-sm text-gray-600">Welcome, {user?.firstName}!</span>
+                <UserButton afterSignOutUrl="/" />
+              </div>
+            )}
+          </div>
+        </div>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto bg-gray-50 py-12 px-4">
-        <div className="max-w-3xl mx-auto">
-          {/* Header with Login/Signup */}
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="text-4xl font-bold text-gray-800">📚 Task Compass</h1>
-              <p className="text-gray-600 mt-2">
-                Paste your syllabus. Get your weekly game plan in 5 seconds.
-              </p>
-            </div>
-            <div className="flex gap-4 items-center">
-              {!isSignedIn ? (
-                <>
-                  <SignInButton mode="modal">
-                    <button className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300">Login</button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Sign Up</button>
-                  </SignUpButton>
-                </>
-              ) : (
-                <div className="flex items-center gap-4">
-                  <span className="text-sm text-gray-600">Welcome, {user?.firstName}!</span>
-                  <UserButton afterSignOutUrl="/" />
+        {/* Chat thread */}
+        <div className="flex-1 overflow-y-auto px-4 py-6">
+          <div className="max-w-3xl mx-auto space-y-4">
+            {chatMessages.length === 0 && (
+              <div className="text-center text-gray-400 mt-20">
+                <p className="text-lg">Paste your syllabus below to get started.</p>
+              </div>
+            )}
+
+            {chatMessages.map((msg, i) => (
+              <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+                <div
+                  className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                    msg.role === 'user'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white border border-gray-200 text-gray-800'
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap">{msg.content}</p>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Tabs */}
-          <div className="flex gap-2 border-b border-gray-200 mb-6">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-t-lg font-medium">
-              📋 Syllabus
-            </button>
-            <button className="px-4 py-2 text-gray-400 cursor-not-allowed" disabled>
-              ✍️ Assignment
-            </button>
-            <button className="px-4 py-2 text-gray-400 cursor-not-allowed" disabled>
-              🎓 Lecture
-            </button>
-          </div>
+                {msg.role === 'assistant' && msg.tasks && msg.tasks.length > 0 && (
+                  <div className="mt-1 text-xs text-gray-500 flex items-center gap-1">
+                    🗓️ {msg.tasks.length} task{msg.tasks.length !== 1 ? 's' : ''} updated — check your Calendar
+                  </div>
+                )}
+              </div>
+            ))}
 
-          {/* Input Area */}
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Paste your Course Syllabus or Weekly Schedule:
-            </label>
-            <textarea
-              rows="6"
-              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900"
-              placeholder="Example: Week 4: Read Chapter 5. Quiz on Friday. Final paper due next Monday..."
-              value={syllabusText}
-              onChange={(e) => setSyllabusText(e.target.value)}
-            />
-
-            <button
-              onClick={handleDecode}
-              disabled={loading}
-              className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-md transition disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Decoding your syllabus...' : 'Decode My Week'}
-            </button>
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-400">
+                  Thinking...
+                </div>
+              </div>
+            )}
 
             {error && (
-              <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md">
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-md">
                 ⚠️ {error}
               </div>
             )}
-            {infoMessage && (
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 text-blue-700 rounded-md">
-                ℹ️ {infoMessage}
-              </div>
-            )}
           </div>
+        </div>
 
-          {/* Results */}
-          {tasks.length > 0 && (
-            <div className="mt-8">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4">
-                🗓️ Your Weekly Game Plan
-              </h2>
-              
-              {Object.entries(groupTasksByDeadline(tasks)).map(([day, dayTasks]) => (
-                <div key={day} className="mb-6">
-                  <h3 className="text-lg font-medium text-gray-700 mb-3 border-b border-gray-200 pb-2">
-                    {day === 'TBD' ? '📌 No Date Set' : `📅 ${day}`}
-                  </h3>
-                  <div className="space-y-3">
-                    {dayTasks.map((task, index) => (
-                      <div
-                        key={index}
-                        className={`p-4 rounded-md shadow-sm border border-gray-200 ${getPriorityColor(task.priority)}`}
-                      >
-                        <div className="flex justify-between items-start gap-4">
-                          <div>
-                            <h3 className="font-medium text-gray-800">{task.title}</h3>
-                            <div className="flex gap-4 mt-1 text-sm text-gray-600">
-                              <span>⏱️ ~{task.estimated_minutes} min</span>
-                              {task.deadline && task.deadline !== 'TBD' && (
-                                <span>📅 Due: {task.deadline}</span>
-                              )}
-                            </div>
-                          </div>
-                          <span className={`text-xs font-bold px-2 py-1 rounded-full uppercase ${
-                            task.priority === 'High' ? 'bg-red-100 text-red-700' :
-                            task.priority === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
-                            'bg-green-100 text-green-700'
-                          }`}>
-                            {task.priority}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              
-              <button
-                onClick={() => {
-                  const text = tasks.map(t => `📌 ${t.title} (Due: ${t.deadline || 'TBD'}, ~${t.estimated_minutes} min)`).join('\n');
-                  navigator.clipboard.writeText(text);
-                  alert('✅ Checklist copied to clipboard!');
-                }}
-                className="mt-4 text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition"
-              >
-                📋 Copy All Tasks
-              </button>
-            </div>
-          )}
+        {/* Input bar */}
+        <div className="border-t border-gray-200 bg-white px-4 py-4">
+          <div className="max-w-3xl mx-auto flex gap-2">
+            <textarea
+              rows="2"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              placeholder="Paste your syllabus, or ask a follow-up..."
+              className="flex-1 border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 resize-none"
+            />
+            <button
+              onClick={handleSend}
+              disabled={loading || !inputText.trim()}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Send
+            </button>
+          </div>
         </div>
       </main>
     </div>

@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import OpenAI from 'openai';
 import { db } from '../../../lib/db';
 import { conversations, messages } from '../../../drizzle/schema';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, and } from 'drizzle-orm';
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -121,5 +121,61 @@ export async function GET(request) {
   } catch (error) {
     console.error('Error fetching conversations:', error);
     return NextResponse.json({ error: 'Failed to fetch conversations' }, { status: 500 });
+  }
+}
+
+// PATCH: Rename a conversation
+export async function PATCH(request) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id, title } = await request.json();
+
+    if (!id || !title || title.trim().length === 0) {
+      return NextResponse.json(
+        { error: 'A valid id and non-empty title are required.' },
+        { status: 400 }
+      );
+    }
+
+    await db
+      .update(conversations)
+      .set({ title: title.trim() })
+      .where(and(eq(conversations.id, id), eq(conversations.userId, userId)));
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error renaming conversation:', error);
+    return NextResponse.json({ error: 'Failed to rename conversation' }, { status: 500 });
+  }
+}
+
+// DELETE: Delete a conversation and all its messages
+export async function DELETE(request) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await request.json();
+
+    if (!id) {
+      return NextResponse.json({ error: 'An id is required.' }, { status: 400 });
+    }
+
+    // Delete the conversation's messages first, then the conversation itself
+    await db.delete(messages).where(eq(messages.conversationId, id));
+    await db
+      .delete(conversations)
+      .where(and(eq(conversations.id, id), eq(conversations.userId, userId)));
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting conversation:', error);
+    return NextResponse.json({ error: 'Failed to delete conversation' }, { status: 500 });
   }
 }

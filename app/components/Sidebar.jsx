@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
 
-export default function Sidebar({ onSelectHistory }) {
+export default function Sidebar({ onSelectHistory, onNewChat }) {
   const { isSignedIn } = useUser();
-  const [histories, setHistories] = useState([]);
+  const [conversationsList, setConversationsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [renamingId, setRenamingId] = useState(null);
@@ -18,14 +18,14 @@ export default function Sidebar({ onSelectHistory }) {
       return;
     }
 
-    const fetchHistory = async () => {
+    const fetchConversations = async () => {
       try {
-        const response = await fetch('/api/history');
+        const response = await fetch('/api/conversations');
         const data = await response.json();
         if (response.ok) {
-          setHistories(data.histories || []);
+          setConversationsList(data.conversations || []);
         } else {
-          setError(data.error || 'Failed to load history');
+          setError(data.error || 'Failed to load conversations');
         }
       } catch (err) {
         setError('Network error');
@@ -34,12 +34,12 @@ export default function Sidebar({ onSelectHistory }) {
       }
     };
 
-    fetchHistory();
+    fetchConversations();
   }, [isSignedIn]);
 
   const startRename = (item) => {
     setRenamingId(item.id);
-    setRenameValue(item.title || item.syllabusText.substring(0, 40));
+    setRenameValue(item.title || '');
   };
 
   const cancelRename = () => {
@@ -53,14 +53,14 @@ export default function Sidebar({ onSelectHistory }) {
       return;
     }
     try {
-      const response = await fetch('/api/history', {
+      const response = await fetch('/api/conversations', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, title: renameValue.trim() }),
       });
       if (response.ok) {
-        setHistories((prev) =>
-          prev.map((h) => (h.id === id ? { ...h, title: renameValue.trim() } : h))
+        setConversationsList((prev) =>
+          prev.map((c) => (c.id === id ? { ...c, title: renameValue.trim() } : c))
         );
       }
     } catch (err) {
@@ -71,17 +71,17 @@ export default function Sidebar({ onSelectHistory }) {
   };
 
   const handleDelete = async (id) => {
-    const confirmed = window.confirm('Delete this from your history? This can\'t be undone.');
+    const confirmed = window.confirm("Delete this conversation? This can't be undone.");
     if (!confirmed) return;
 
     try {
-      const response = await fetch('/api/history', {
+      const response = await fetch('/api/conversations', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       });
       if (response.ok) {
-        setHistories((prev) => prev.filter((h) => h.id !== id));
+        setConversationsList((prev) => prev.filter((c) => c.id !== id));
       }
     } catch (err) {
       console.error('Delete failed:', err);
@@ -110,7 +110,7 @@ export default function Sidebar({ onSelectHistory }) {
           <h2 className="text-lg font-bold text-gray-800">📚 Task Compass</h2>
         </div>
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm text-gray-500">Loading history...</p>
+          <p className="text-sm text-gray-500">Loading...</p>
         </div>
       </div>
     );
@@ -124,7 +124,7 @@ export default function Sidebar({ onSelectHistory }) {
             📚 Task Compass
           </h2>
         </Link>
-        <p className="text-xs text-gray-400 mt-1">Your history</p>
+        <p className="text-xs text-gray-400 mt-1">Your conversations</p>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -134,26 +134,15 @@ export default function Sidebar({ onSelectHistory }) {
           </div>
         )}
 
-        {histories.length === 0 ? (
+        {conversationsList.length === 0 ? (
           <div className="text-sm text-gray-500 text-center mt-8">
-            No saved syllabi yet.
+            No conversations yet.
             <br />
-            <span className="text-xs">Decode a syllabus to save it here.</span>
+            <span className="text-xs">Paste a syllabus to start one.</span>
           </div>
         ) : (
           <div className="space-y-2">
-            {histories.map((item) => {
-              let taskPreview = '';
-              try {
-                const tasks = JSON.parse(item.tasks);
-                if (tasks.length > 0) {
-                  taskPreview = tasks.slice(0, 3).map(t => t.title).join(', ');
-                  if (tasks.length > 3) taskPreview += ` +${tasks.length - 3} more`;
-                }
-              } catch (e) {
-                taskPreview = 'View tasks';
-              }
-
+            {conversationsList.map((item) => {
               const isRenaming = renamingId === item.id;
 
               return (
@@ -174,33 +163,16 @@ export default function Sidebar({ onSelectHistory }) {
                         autoFocus
                         className="flex-1 text-sm border border-blue-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
-                      <button
-                        onClick={() => saveRename(item.id)}
-                        className="text-xs text-green-600 hover:text-green-700 px-1"
-                        title="Save"
-                      >
-                        ✓
-                      </button>
-                      <button
-                        onClick={cancelRename}
-                        className="text-xs text-gray-400 hover:text-gray-600 px-1"
-                        title="Cancel"
-                      >
-                        ✕
-                      </button>
+                      <button onClick={() => saveRename(item.id)} className="text-xs text-green-600 hover:text-green-700 px-1" title="Save">✓</button>
+                      <button onClick={cancelRename} className="text-xs text-gray-400 hover:text-gray-600 px-1" title="Cancel">✕</button>
                     </div>
                   ) : (
                     <>
-                      <button
-                        onClick={() => onSelectHistory(item)}
-                        className="w-full text-left"
-                      >
+                      <button onClick={() => onSelectHistory(item)} className="w-full text-left">
                         <div className="text-sm font-medium text-gray-800 truncate pr-10">
-                          {item.title || `${item.syllabusText.substring(0, 40)}...`}
+                          {item.title || 'Untitled conversation'}
                         </div>
-                        <div className="text-xs text-gray-500 mt-1 truncate pr-10">
-                          {taskPreview || 'No tasks'}
-                        </div>
+                        <div className="text-xs text-gray-400 mt-1 capitalize">{item.type}</div>
                         <div className="text-xs text-gray-400 mt-1">
                           {new Date(item.createdAt).toLocaleDateString('en-US', {
                             month: 'short',
@@ -211,20 +183,8 @@ export default function Sidebar({ onSelectHistory }) {
                       </button>
 
                       <div className="absolute top-2 right-2 hidden group-hover:flex gap-1">
-                        <button
-                          onClick={() => startRename(item)}
-                          className="text-xs text-gray-400 hover:text-blue-600 p-1"
-                          title="Rename"
-                        >
-                          ✏️
-                        </button>
-                        <button
-                          onClick={() => handleDelete(item.id)}
-                          className="text-xs text-gray-400 hover:text-red-600 p-1"
-                          title="Delete"
-                        >
-                          🗑️
-                        </button>
+                        <button onClick={() => startRename(item)} className="text-xs text-gray-400 hover:text-blue-600 p-1" title="Rename">✏️</button>
+                        <button onClick={() => handleDelete(item.id)} className="text-xs text-gray-400 hover:text-red-600 p-1" title="Delete">🗑️</button>
                       </div>
                     </>
                   )}
@@ -237,9 +197,7 @@ export default function Sidebar({ onSelectHistory }) {
 
       <div className="mt-4 pt-4 border-t border-gray-200">
         <button
-          onClick={() => {
-            window.location.href = '/';
-          }}
+          onClick={onNewChat}
           className="w-full text-sm bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition"
         >
           ➕ New Chat
