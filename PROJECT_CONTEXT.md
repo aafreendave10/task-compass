@@ -49,4 +49,25 @@ Students are also wary of AI tools because of:
 - V1: original build, frozen, historical reference only
 - V2: current live/stable version (task-compass-nine.vercel.app)
 - V3: next phase — calendar view + AI clarifying-question flow
-- V4: future vision — assignment/lecture note-taking features, not yet started
+- V4: future vision — assignment/lecture note-taking features, not yet started## V3 Update: Chat Interface Direction
+Starting in V3, Task Compass is being restructured from a single
+input-and-results page into a full conversational AI interface,
+matching the interaction pattern of tools like Claude/ChatGPT
+(sidebar + chat thread + input bar) — but built specifically for
+students, with Syllabus / Assignment / Lecture / Calendar as the
+core modes instead of general-purpose chat.
+
+Key structural changes from V2:
+- Each decode becomes a saved "conversation" in history (renameable,
+  deletable), not just a static card
+- Main view becomes a message thread (user input as a message,
+  AI output as a message) with edit/regenerate/copy/like/dislike
+- Assignment feature added as a real, working mode alongside Syllabus
+- Lecture shown as a placeholder ("Coming soon"), full build in V4
+- Calendar added as a new sidebar destination, auto-populated from
+  decoded tasks
+- Fully responsive: desktop persistent sidebar, mobile hamburger +
+  bottom-tab pattern
+- Light/dark theme toggle
+
+

@@ -4,6 +4,24 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+## Bug: histories table accidentally dropped during schema migration (caught and fixed)
+
+- During the conversations/messages migration, drizzle-kit push silently
+  dropped the histories table because it was temporarily undeclared in
+  schema.js. Table structure restored via drizzle-kit push after re-adding
+  the histories export. Lost data was test data only, confirmed non-critical.
+- Lesson logged in DECISIONS.md to prevent recurrence with real user data.
+
+## V3 — History rename & delete
+
+- Added `title` and `type` columns to `histories` table in schema.
+- Added PATCH (rename) and DELETE endpoints to app/api/history/route.js,
+  scoped to the signed-in user's own entries only.
+- Added hover-to-reveal rename/delete controls in Sidebar.jsx, with
+  inline edit (Enter to save, Escape to cancel) and confirm-before-delete.
+- Fixed: dotenv@17.4.2 self-promotional console message traced and
+  resolved by pinning to dotenv@16.4.5.
+
 ## V2 Audit Complete — V3 Gate Cleared
 
 - Completed full read-only audit of V2 codebase (Phase B), covering all

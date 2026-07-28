@@ -3,6 +3,7 @@
 Format for each entry: Decision / Context / Options Considered / Chosen Option / Reason / Impact
 
 ---
+
 ## Decision: Keep env variable name as OPENAI_API_KEY despite using Groq
 - Context: classify/route.js uses the `openai` npm package pointed at Groq's
   OpenAI-compatible endpoint. The env variable is named OPENAI_API_KEY, which
@@ -73,3 +74,22 @@ Format for each entry: Decision / Context / Options Considered / Chosen Option /
 - Reason: Keeps V3 scope focused and shippable; avoids building new features
   on top of an AI flow that isn't fully trustworthy yet.
 - Impact: Documented in V2_TO_V3_TRANSITION.md as explicitly out of V3 scope.
+
+## Decision: Always run drizzle-kit push with schema fully in sync
+- Context: When conversations/messages tables were added, drizzle/schema.js
+  temporarily had no `histories` export (it was removed, not yet re-added).
+  Running `drizzle-kit push` at that point caused it to treat the live
+  `histories` table as orphaned and silently drop it, since no interactive
+  prompt specifically warned about deletion (only "create" vs "rename" for
+  the new tables). Test data was lost (non-critical, but could have been
+  real user data).
+- Options: be more careful about schema completeness before every push;
+  or add a safeguard/backup step before schema pushes going forward.
+- Chosen option: going forward, before running `drizzle-kit push`, confirm
+  the full schema file (cat it) and check for any table that exists in the
+  live database but is missing from the file — treat that as a red flag,
+  not routine.
+- Reason: prevents accidental data loss during future schema changes,
+  especially once real user data exists (not just test data).
+- Impact: process change only, no code change. Documented here so future
+  schema migrations are done with this specific risk in mind.
