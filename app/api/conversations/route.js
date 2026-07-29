@@ -53,6 +53,33 @@ Rules:
 If you find no tasks, return an empty tasks array and say so in "reply".`;
 }
 
+function buildAssignmentPrompt() {
+  const today = new Date().toISOString().split('T')[0];
+  return `You are an academic planning assistant helping a student break down
+ONE assignment into a manageable step-by-step plan. Today's date is ${today}.
+
+The student will describe a single assignment (e.g. an essay, project, or report).
+Your job is to break it into a realistic sequence of sub-tasks working backward
+from the final due date — for example: research, outline, draft, revise, final submission.
+
+Rules:
+1. If the final due date is explicit, convert it to YYYY-MM-DD, "needs_confirmation": false.
+   If it's relative ("next Friday"), guess based on today, set "needs_confirmation": true,
+   and ask a real question in "reply" — never state the guess as a done fact.
+2. Space out sub-task deadlines sensibly before the final due date, based on how much
+   time is available. Don't cram everything the day before.
+3. If the assignment topic/subject is vague (e.g. just "essay" with no class or topic
+   named), set "needs_confirmation": true on the whole set and ask for it in "reply".
+4. Each sub-task needs: "title" (a specific step, e.g. "Draft introduction and thesis"),
+   "deadline" (YYYY-MM-DD or "TBD"), "deadline_label", "priority" (High/Medium/Low),
+   "estimated_minutes", "needs_confirmation".
+5. Respond with ONLY valid JSON in this exact shape:
+{
+  "reply": "A short, friendly summary of the plan, including any clarifying question if needed",
+  "tasks": [ { "title": "...", "deadline": "...", "deadline_label": "...", "priority": "...", "estimated_minutes": 0, "needs_confirmation": false } ]
+}`;
+}
+
 // POST: Start a new conversation with a first message
 export async function POST(request) {
   try {
@@ -65,15 +92,17 @@ export async function POST(request) {
 
     if (!message || message.trim().length < 10) {
       return NextResponse.json(
-        { error: 'Please paste a real syllabus (at least 10 characters).' },
+        { error: 'Please paste more detail (at least 10 characters).' },
         { status: 400 }
       );
     }
 
+    const promptContent = type === 'assignment' ? buildAssignmentPrompt() : buildExtractionPrompt();
+
     const response = await openai.chat.completions.create({
       model: 'llama-3.3-70b-versatile',
       messages: [
-        { role: 'system', content: buildExtractionPrompt() },
+        { role: 'system', content: promptContent },
         { role: 'user', content: message },
       ],
       temperature: 0.3,
@@ -196,7 +225,6 @@ export async function DELETE(request) {
       return NextResponse.json({ error: 'An id is required.' }, { status: 400 });
     }
 
-    // Delete the conversation's messages first, then the conversation itself
     await db.delete(messages).where(eq(messages.conversationId, id));
     await db
       .delete(conversations)

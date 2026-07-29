@@ -4,6 +4,22 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+## V3 — Assignment mode + Quick Add calendar bar
+
+- Added buildAssignmentPrompt() to conversations/route.js — breaks a single
+  assignment into a sequenced sub-task plan working backward from the due
+  date, instead of flat extraction like Syllabus mode.
+- Added Syllabus/Assignment mode toggle to the empty-state chat screen;
+  mode is locked once a conversation starts and resets on New Chat.
+- Added app/api/calendar/quick-add/route.js — a hidden, persistent
+  "Quick Add" conversation per user for fast calendar additions/edits
+  without a full syllabus/assignment thread.
+- Added pinned Quick Add bar to the Calendar page, plus click-to-edit
+  popup on individual calendar tasks (routes edits through that task's
+  original conversation).
+- Fixed a corrupted prompt-function merge in conversations/route.js caught
+  during verification before testing.
+
 ## V3 — Calendar view (Day/Week/Month/Year)
 
 - Added app/api/calendar/route.js — aggregates the current, confirmed task

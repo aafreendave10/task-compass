@@ -7,12 +7,13 @@ import Sidebar from './components/Sidebar';
 export default function Home() {
   const { isSignedIn, user } = useUser();
   const [conversationId, setConversationId] = useState(null);
-  const [chatMessages, setChatMessages] = useState([]); // { role, content, tasks }
+  const [chatMessages, setChatMessages] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sidebarKey, setSidebarKey] = useState(0);
+  const [mode, setMode] = useState('syllabus'); // 'syllabus' | 'assignment'
 
   const handleSend = async () => {
     const text = inputText.trim();
@@ -21,7 +22,6 @@ export default function Home() {
     setError('');
     setLoading(true);
 
-    // Show the user's message immediately, before the AI responds
     setChatMessages((prev) => [...prev, { role: 'user', content: text }]);
     setInputText('');
 
@@ -29,11 +29,10 @@ export default function Home() {
       let response, data;
 
       if (!conversationId) {
-        // First message — start a new conversation
         response = await fetch('/api/conversations', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, type: 'syllabus' }),
+          body: JSON.stringify({ message: text, type: mode }),
         });
         data = await response.json();
 
@@ -42,7 +41,6 @@ export default function Home() {
           setSidebarKey((prev) => prev + 1);
         }
       } else {
-        // Follow-up message in an existing conversation
         response = await fetch(`/api/conversations/${conversationId}/messages`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -70,6 +68,7 @@ export default function Home() {
     setTasks([]);
     setInputText('');
     setError('');
+    setMode('syllabus');
   };
 
   const handleSelectConversation = async (conversation) => {
@@ -103,7 +102,6 @@ export default function Home() {
     <div className="flex h-screen w-full">
       <Sidebar key={sidebarKey} onSelectHistory={handleSelectConversation} onNewChat={handleNewChat} />
       <main className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-        {/* Header */}
         <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 bg-white">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">📚 Task Compass</h1>
@@ -127,12 +125,29 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Chat thread */}
         <div className="flex-1 overflow-y-auto px-4 py-6">
           <div className="max-w-3xl mx-auto space-y-4">
             {chatMessages.length === 0 && (
               <div className="text-center text-gray-400 mt-20">
-                <p className="text-lg">Paste your syllabus below to get started.</p>
+                <div className="inline-flex gap-1 bg-white border border-gray-200 rounded-full p-1 mb-6">
+                  <button
+                    onClick={() => setMode('syllabus')}
+                    className={`px-4 py-1.5 rounded-full text-sm ${mode === 'syllabus' ? 'bg-blue-600 text-white' : 'text-gray-600'}`}
+                  >
+                    📋 Syllabus
+                  </button>
+                  <button
+                    onClick={() => setMode('assignment')}
+                    className={`px-4 py-1.5 rounded-full text-sm ${mode === 'assignment' ? 'bg-blue-600 text-white' : 'text-gray-600'}`}
+                  >
+                    ✍️ Assignment
+                  </button>
+                </div>
+                <p className="text-lg">
+                  {mode === 'syllabus'
+                    ? 'Paste your syllabus below to get started.'
+                    : 'Describe one assignment below to break it into steps.'}
+                </p>
               </div>
             )}
 
@@ -172,7 +187,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Input bar */}
         <div className="border-t border-gray-200 bg-white px-4 py-4">
           <div className="max-w-3xl mx-auto flex gap-2">
             <textarea
@@ -185,7 +199,7 @@ export default function Home() {
                   handleSend();
                 }
               }}
-              placeholder="Paste your syllabus, or ask a follow-up..."
+              placeholder={mode === 'syllabus' ? 'Paste your syllabus, or ask a follow-up...' : 'Describe the assignment, or ask a follow-up...'}
               className="flex-1 border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 resize-none"
             />
             <button
