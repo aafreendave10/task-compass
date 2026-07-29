@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import OpenAI from 'openai';
 import { db } from '../../../lib/db';
 import { conversations, messages } from '../../../drizzle/schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc, and, ne } from 'drizzle-orm';
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -143,7 +143,7 @@ export async function GET(request) {
     const result = await db
       .select()
       .from(conversations)
-      .where(eq(conversations.userId, userId))
+      .where(and(eq(conversations.userId, userId), ne(conversations.type, 'quick_add')))
       .orderBy(desc(conversations.createdAt));
 
     return NextResponse.json({ conversations: result });

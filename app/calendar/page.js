@@ -21,7 +21,6 @@ function getWeekDates(startDate) {
 function getMonthGridDates(currentDate) {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
-
   const firstOfMonth = new Date(year, month, 1);
   const startOffset = firstOfMonth.getDay();
   const gridStart = new Date(firstOfMonth);
@@ -45,6 +44,13 @@ export default function CalendarPage() {
   const [error, setError] = useState('');
   const [viewMode, setViewMode] = useState('month');
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedTask, setSelectedTask] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [editLoading, setEditLoading] = useState(false);
+  const [editReply, setEditReply] = useState('');
+  const [quickAddText, setQuickAddText] = useState('');
+  const [quickAddLoading, setQuickAddLoading] = useState(false);
+  const [quickAddReply, setQuickAddReply] = useState('');
 
   const fetchCalendar = async () => {
     try {
@@ -100,6 +106,76 @@ export default function CalendarPage() {
 
   const tasksForDate = (dateKey) => confirmed.filter((t) => t.deadline === dateKey);
 
+  const openTaskEditor = (task) => {
+    setSelectedTask(task);
+    setEditText('');
+    setEditReply('');
+  };
+
+  const closeTaskEditor = () => {
+    setSelectedTask(null);
+    setEditText('');
+    setEditReply('');
+  };
+
+  const handleEditSend = async () => {
+    const text = editText.trim();
+    if (!text || !selectedTask) return;
+
+    setEditLoading(true);
+    setEditReply('');
+
+    try {
+      const response = await fetch(`/api/conversations/${selectedTask.conversationId}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        setEditReply(data.reply || 'Updated.');
+        setEditText('');
+        await fetchCalendar();
+      } else {
+        setEditReply(data.error || 'Something went wrong.');
+      }
+    } catch (err) {
+      setEditReply('Network error.');
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleQuickAdd = async () => {
+    const text = quickAddText.trim();
+    if (!text) return;
+
+    setQuickAddLoading(true);
+    setQuickAddReply('');
+
+    try {
+      const response = await fetch('/api/calendar/quick-add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        setQuickAddReply(data.reply || 'Added.');
+        setQuickAddText('');
+        await fetchCalendar();
+      } else {
+        setQuickAddReply(data.error || 'Something went wrong.');
+      }
+    } catch (err) {
+      setQuickAddReply('Network error.');
+    } finally {
+      setQuickAddLoading(false);
+    }
+  };
+
   if (!isLoaded || loading) {
     return (
       <main className="min-h-screen bg-gray-50 py-12 px-4">
@@ -127,6 +203,31 @@ export default function CalendarPage() {
               ← Back to Chat
             </button>
           </Link>
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-lg p-3 mb-4">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={quickAddText}
+              onChange={(e) => setQuickAddText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleQuickAdd();
+              }}
+              placeholder="Quick add — e.g. 'chemistry lab report due next Wednesday'"
+              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+            <button
+              onClick={handleQuickAdd}
+              disabled={quickAddLoading || !quickAddText.trim()}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 rounded-md disabled:opacity-50"
+            >
+              {quickAddLoading ? '...' : 'Add'}
+            </button>
+          </div>
+          {quickAddReply && (
+            <p className="text-sm text-gray-600 mt-2">{quickAddReply}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-3 mb-4">
@@ -185,10 +286,14 @@ export default function CalendarPage() {
                     </div>
                     <div className="space-y-0.5">
                       {dayTasks.slice(0, 3).map((task, i) => (
-                        <div key={i} className="text-[10px] px-1 py-0.5 rounded bg-gray-50 flex items-center gap-1 truncate">
+                        <button
+                          key={i}
+                          onClick={() => openTaskEditor(task)}
+                          className="w-full text-[10px] px-1 py-0.5 rounded bg-gray-50 hover:bg-blue-50 flex items-center gap-1 truncate text-left"
+                        >
                           <span className={`w-1 h-1 rounded-full flex-shrink-0 ${priorityDot(task.priority)}`} />
                           <span className="truncate">{task.title}</span>
-                        </div>
+                        </button>
                       ))}
                       {dayTasks.length > 3 && (
                         <div className="text-[10px] text-gray-400">+{dayTasks.length - 3} more</div>
@@ -216,10 +321,14 @@ export default function CalendarPage() {
                   </div>
                   <div className="space-y-1">
                     {dayTasks.map((task, i) => (
-                      <div key={i} className="text-xs p-1.5 rounded bg-gray-50 border border-gray-100 flex items-start gap-1">
+                      <button
+                        key={i}
+                        onClick={() => openTaskEditor(task)}
+                        className="w-full text-xs p-1.5 rounded bg-gray-50 hover:bg-blue-50 border border-gray-100 flex items-start gap-1 text-left"
+                      >
                         <span className={`w-1.5 h-1.5 rounded-full mt-1 flex-shrink-0 ${priorityDot(task.priority)}`} />
                         <span className="text-gray-700">{task.title}</span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -235,11 +344,15 @@ export default function CalendarPage() {
             ) : (
               <div className="space-y-2">
                 {tasksForDate(formatDateKey(currentDate)).map((task, i) => (
-                  <div key={i} className="p-3 rounded-md border border-gray-200 flex items-center gap-2">
+                  <button
+                    key={i}
+                    onClick={() => openTaskEditor(task)}
+                    className="w-full p-3 rounded-md border border-gray-200 hover:bg-blue-50 flex items-center gap-2 text-left"
+                  >
                     <span className={`w-2 h-2 rounded-full flex-shrink-0 ${priorityDot(task.priority)}`} />
                     <span className="text-sm text-gray-800">{task.title}</span>
                     <span className="text-xs text-gray-400 ml-auto">~{task.estimated_minutes} min</span>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -292,6 +405,48 @@ export default function CalendarPage() {
           </div>
         )}
       </div>
+
+      {selectedTask && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5">
+            <div className="flex justify-between items-start mb-3">
+              <div>
+                <h3 className="font-semibold text-gray-800">{selectedTask.title}</h3>
+                <p className="text-xs text-gray-400 mt-1">
+                  Due {selectedTask.deadline_label || selectedTask.deadline}
+                </p>
+              </div>
+              <button onClick={closeTaskEditor} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+            </div>
+
+            {editReply && (
+              <div className="text-sm bg-blue-50 border border-blue-100 rounded-md p-2 mb-3 text-gray-700">
+                {editReply}
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleEditSend();
+                }}
+                placeholder="e.g. move this to Friday"
+                className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+              <button
+                onClick={handleEditSend}
+                disabled={editLoading || !editText.trim()}
+                className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 rounded-md disabled:opacity-50"
+              >
+                {editLoading ? '...' : 'Send'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
