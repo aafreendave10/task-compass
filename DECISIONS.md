@@ -4,6 +4,35 @@ Format for each entry: Decision / Context / Options Considered / Chosen Option /
 
 ---
 
+## Decision: Calendar editing — AI chat-edit first, manual direct-edit deferred
+- Context: considered building both a "type to edit" AI box and a
+  click-to-manually-edit interface on the calendar page.
+- Options: build both now; or AI chat-edit first, manual editing later.
+- Chosen option: AI chat-edit first.
+- Reason: tasks are stored inside each conversation's message history, not
+  as independent rows, so AI chat-edit can reuse the already-tested
+  conversation follow-up system directly. Manual direct-editing needs new
+  data-handling logic to safely rewrite one task inside a bundled JSON
+  blob without corrupting the rest — real, separate work, deferred to v4.
+- Impact: calendar page gets a chat input that routes edits through the
+  existing conversations API. Manual click-to-edit deferred.
+  
+## Decision: AI confirms ambiguous dates only, not every date
+- Context: Student feedback said the AI "assumed" a deadline instead of
+  asking. Considered always confirming every date (safest but annoying)
+  vs never confirming (simple but risks the original complaint).
+- Options: confirm every date; never confirm; confirm only when the
+  student's wording is genuinely ambiguous (e.g. "Tuesday" with no
+  explicit date) vs already clear (e.g. "due October 12th").
+- Chosen option: confirm only when ambiguous.
+- Reason: matches how a person would actually behave — no one asks
+  "did you mean Oct 12th?" when you already said Oct 12th. Reduces
+  friction while still directly fixing the real complaint.
+- Impact: AI prompts updated to include today's actual date and detect
+  ambiguity; tasks get a needs_confirmation flag. No new confirmation
+  UI needed — resolving happens through normal chat follow-up, since
+  the conversation already has full context.
+
 ## Decision: Keep env variable name as OPENAI_API_KEY despite using Groq
 - Context: classify/route.js uses the `openai` npm package pointed at Groq's
   OpenAI-compatible endpoint. The env variable is named OPENAI_API_KEY, which

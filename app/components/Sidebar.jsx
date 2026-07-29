@@ -124,8 +124,17 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
             📚 Task Compass
           </h2>
         </Link>
-        <p className="text-xs text-gray-400 mt-1">Your conversations</p>
       </div>
+
+      <div className="mb-6 space-y-1">
+        <Link href="/calendar">
+          <div className="flex items-center gap-2 text-sm text-gray-700 hover:bg-blue-50 rounded-md px-3 py-2 cursor-pointer">
+            🗓️ Calendar
+          </div>
+        </Link>
+      </div>
+
+      <p className="text-xs text-gray-400 mb-2 px-1">Your conversations</p>
 
       <div className="flex-1 overflow-y-auto">
         {error && (

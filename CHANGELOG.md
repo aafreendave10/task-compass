@@ -4,6 +4,35 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+## V3 — Calendar view (Day/Week/Month/Year)
+
+- Added app/api/calendar/route.js — aggregates the current, confirmed task
+  list across all of a user's conversations, split into confirmed (has a
+  real date), needsConfirmation, and noDate groups.
+- Added app/calendar/page.js — full calendar UI with Day/Week/Month/Year
+  view modes (dropdown selector), Month as default, Google Calendar-style
+  month grid, previous/next/today navigation.
+- Added Calendar link to Sidebar.jsx.
+- Tasks still awaiting AI confirmation are shown separately, not placed on
+  the grid, preserving the "AI asks instead of guesses" principle.
+  
+## V3 — AI clarifying questions for ambiguous dates and titles
+
+- Updated both AI prompts (conversations/route.js and
+  conversations/[id]/messages/route.js) to receive today's actual date
+  as context, converting relative day names into real YYYY-MM-DD dates.
+- Added needs_confirmation logic: AI now asks a real clarifying question
+  when a date is relative/ambiguous, or when a task title is too vague
+  (e.g. "assignment" with no subject named) — rather than silently
+  guessing, directly addressing colleague feedback from earlier testing.
+- Iterated prompt wording twice after live testing showed the AI initially
+  stating guesses as facts instead of asking; added explicit right/wrong
+  examples to the prompt to correct this.
+- Verified end-to-end: ambiguous date confirmed and corrected via natural
+  follow-up, vague title confirmed and corrected via natural follow-up,
+  both without any new confirmation UI — resolved entirely through
+  existing chat flow.
+
 ## Bug: histories table accidentally dropped during schema migration (caught and fixed)
 
 - During the conversations/messages migration, drizzle-kit push silently
