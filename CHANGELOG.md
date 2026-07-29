@@ -4,6 +4,12 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+## V3 — Lecture placeholder
+
+- Added disabled "Lecture" pill to the home page mode switcher and a
+  disabled "Lecture" item in the sidebar, both labeled "Coming soon."
+  No functionality yet — full build deferred to V4 per earlier decision.
+  
 ## V3 — Assignment mode + Quick Add calendar bar
 
 - Added buildAssignmentPrompt() to conversations/route.js — breaks a single

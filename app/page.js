@@ -142,6 +142,13 @@ export default function Home() {
                   >
                     ✍️ Assignment
                   </button>
+                  <button
+                    disabled
+                    title="Coming soon"
+                    className="px-4 py-1.5 rounded-full text-sm text-gray-300 cursor-not-allowed flex items-center gap-1"
+                  >
+                    🎓 Lecture <span className="text-[10px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full">soon</span>
+                  </button>
                 </div>
                 <p className="text-lg">
                   {mode === 'syllabus'

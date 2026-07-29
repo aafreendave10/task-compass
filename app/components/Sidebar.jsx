@@ -132,6 +132,10 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
             🗓️ Calendar
           </div>
         </Link>
+        <div className="flex items-center gap-2 text-sm text-gray-300 px-3 py-2 cursor-not-allowed" title="Coming soon">
+          🎓 Lecture
+          <span className="text-[10px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full ml-auto">soon</span>
+        </div>
       </div>
 
       <p className="text-xs text-gray-400 mb-2 px-1">Your conversations</p>
