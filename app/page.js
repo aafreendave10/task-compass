@@ -13,7 +13,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sidebarKey, setSidebarKey] = useState(0);
-  const [mode, setMode] = useState('syllabus'); // 'syllabus' | 'assignment'
+  const [mode, setMode] = useState('syllabus');
 
   const handleSend = async () => {
     const text = inputText.trim();
@@ -101,24 +101,22 @@ export default function Home() {
   return (
     <div className="flex h-screen w-full">
       <Sidebar key={sidebarKey} onSelectHistory={handleSelectConversation} onNewChat={handleNewChat} />
-      <main className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 bg-white">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">📚 Task Compass</h1>
-          </div>
-          <div className="flex gap-4 items-center">
+      <main className="flex-1 flex flex-col overflow-hidden bg-paper">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-white">
+          <h1 className="font-display text-2xl font-bold text-ink">📚 Task Compass</h1>
+          <div className="flex gap-3 items-center">
             {!isSignedIn ? (
               <>
                 <SignInButton mode="modal">
-                  <button className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300">Login</button>
+                  <button className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-ink rounded-full">Login</button>
                 </SignInButton>
                 <SignUpButton mode="modal">
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Sign Up</button>
+                  <button className="px-4 py-2 text-sm font-medium bg-brand hover:bg-brand-dark text-white rounded-full transition-colors">Sign Up</button>
                 </SignUpButton>
               </>
             ) : (
-              <div className="flex items-center gap-4">
-                <span className="text-sm text-gray-600">Welcome, {user?.firstName}!</span>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500">Welcome, {user?.firstName}!</span>
                 <UserButton afterSignOutUrl="/" />
               </div>
             )}
@@ -132,13 +130,13 @@ export default function Home() {
                 <div className="inline-flex gap-1 bg-white border border-gray-200 rounded-full p-1 mb-6">
                   <button
                     onClick={() => setMode('syllabus')}
-                    className={`px-4 py-1.5 rounded-full text-sm ${mode === 'syllabus' ? 'bg-blue-600 text-white' : 'text-gray-600'}`}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${mode === 'syllabus' ? 'bg-brand text-white' : 'text-gray-500'}`}
                   >
                     📋 Syllabus
                   </button>
                   <button
                     onClick={() => setMode('assignment')}
-                    className={`px-4 py-1.5 rounded-full text-sm ${mode === 'assignment' ? 'bg-blue-600 text-white' : 'text-gray-600'}`}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${mode === 'assignment' ? 'bg-brand text-white' : 'text-gray-500'}`}
                   >
                     ✍️ Assignment
                   </button>
@@ -147,10 +145,10 @@ export default function Home() {
                     title="Coming soon"
                     className="px-4 py-1.5 rounded-full text-sm text-gray-300 cursor-not-allowed flex items-center gap-1"
                   >
-                    🎓 Lecture <span className="text-[10px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full">soon</span>
+                    🎓 Lecture <span className="font-mono-label text-[10px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full">soon</span>
                   </button>
                 </div>
-                <p className="text-lg">
+                <p className="font-display text-lg text-gray-500">
                   {mode === 'syllabus'
                     ? 'Paste your syllabus below to get started.'
                     : 'Describe one assignment below to break it into steps.'}
@@ -161,17 +159,17 @@ export default function Home() {
             {chatMessages.map((msg, i) => (
               <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                  className={
                     msg.role === 'user'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-white border border-gray-200 text-gray-800'
-                  }`}
+                      ? 'max-w-[80%] rounded-2xl px-4 py-3 bg-brand text-white'
+                      : 'max-w-[80%] rounded-2xl px-4 py-3 bg-white border-l-4 border-l-highlight border-y border-r border-gray-100 text-ink shadow-sm'
+                  }
                 >
                   <p className="whitespace-pre-wrap">{msg.content}</p>
                 </div>
 
                 {msg.role === 'assistant' && msg.tasks && msg.tasks.length > 0 && (
-                  <div className="mt-1 text-xs text-gray-500 flex items-center gap-1">
+                  <div className="mt-1.5 ml-1 font-mono-label text-[11px] text-gray-400 flex items-center gap-1">
                     🗓️ {msg.tasks.length} task{msg.tasks.length !== 1 ? 's' : ''} updated — check your Calendar
                   </div>
                 )}
@@ -180,21 +178,21 @@ export default function Home() {
 
             {loading && (
               <div className="flex justify-start">
-                <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-400">
+                <div className="bg-white border-l-4 border-l-highlight border-y border-r border-gray-100 rounded-2xl px-4 py-3 text-gray-400">
                   Thinking...
                 </div>
               </div>
             )}
 
             {error && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-md">
+              <div className="p-3 bg-priority-high/10 border border-priority-high/30 text-priority-high rounded-md">
                 ⚠️ {error}
               </div>
             )}
           </div>
         </div>
 
-        <div className="border-t border-gray-200 bg-white px-4 py-4">
+        <div className="border-t border-gray-100 bg-white px-4 py-4">
           <div className="max-w-3xl mx-auto flex gap-2">
             <textarea
               rows="2"
@@ -207,12 +205,12 @@ export default function Home() {
                 }
               }}
               placeholder={mode === 'syllabus' ? 'Paste your syllabus, or ask a follow-up...' : 'Describe the assignment, or ask a follow-up...'}
-              className="flex-1 border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 resize-none"
+              className="flex-1 border border-gray-200 rounded-2xl p-3 focus:ring-2 focus:ring-brand/40 focus:border-brand text-ink resize-none"
             />
             <button
               onClick={handleSend}
               disabled={loading || !inputText.trim()}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-brand hover:bg-brand-dark text-white font-medium px-6 rounded-2xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Send
             </button>

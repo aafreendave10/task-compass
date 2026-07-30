@@ -2,16 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-paper: #F6F7F2;
+  --color-ink: #14171A;
+  --color-brand: #5B5FEF;
+  --color-brand-dark: #4548C7;
+  --color-highlight: #D6FF3F;
+  --color-priority-high: #FF4D6D;
+  --color-priority-medium: #FFB020;
+  --color-priority-low: #2BC48A;
+}
+
 body {
-  background: #f9fafb;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body), sans-serif;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display), sans-serif;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono), monospace;
 }
 
 /* Hide Vercel toolbar overlay */
 #vercel-toolbar {
   display: none !important;
 }
-
-/* Hide the Vercel badge if present */
 .vercel-toolbar {
   display: none !important;
 }
