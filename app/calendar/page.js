@@ -47,6 +47,12 @@ function groupByConversation(tasks) {
   return Object.values(groups);
 }
 
+function priorityBorder(priority) {
+  if (priority === 'High') return 'border-l-priority-high';
+  if (priority === 'Medium') return 'border-l-priority-medium';
+  return 'border-l-priority-low';
+}
+
 export default function CalendarPage() {
   const { isLoaded, isSignedIn } = useUser();
   const [confirmed, setConfirmed] = useState([]);
@@ -92,12 +98,6 @@ export default function CalendarPage() {
     }
     fetchCalendar();
   }, [isLoaded, isSignedIn]);
-
-  const priorityDot = (priority) => {
-    if (priority === 'High') return 'bg-red-500';
-    if (priority === 'Medium') return 'bg-yellow-500';
-    return 'bg-green-500';
-  };
 
   const goToPrevious = () => {
     const d = new Date(currentDate);
@@ -204,17 +204,17 @@ export default function CalendarPage() {
 
   if (!isLoaded || loading) {
     return (
-      <main className="min-h-screen bg-gray-50 py-12 px-4">
-        <p className="text-center text-gray-600">Loading your calendar...</p>
+      <main className="min-h-screen bg-paper py-12 px-4">
+        <p className="text-center text-gray-400">Loading your calendar...</p>
       </main>
     );
   }
 
   if (!isSignedIn) {
     return (
-      <main className="min-h-screen bg-gray-50 py-12 px-4 text-center">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">🔒 Please Sign In</h1>
-        <p className="text-gray-600">Sign in to view your calendar.</p>
+      <main className="min-h-screen bg-paper py-12 px-4 text-center">
+        <h1 className="font-display text-2xl font-bold text-ink mb-4">🔒 Please Sign In</h1>
+        <p className="text-gray-500">Sign in to view your calendar.</p>
       </main>
     );
   }
@@ -222,18 +222,18 @@ export default function CalendarPage() {
   const confirmGroups = groupByConversation(needsConfirmation);
 
   return (
-    <main className="min-h-screen bg-gray-50 py-8 px-4">
+    <main className="min-h-screen bg-paper py-8 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-bold text-gray-800">🗓️ Your Calendar</h1>
+          <h1 className="font-display text-2xl font-bold text-ink">🗓️ Your Calendar</h1>
           <Link href="/">
-            <button className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+            <button className="text-sm font-medium bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-full transition-colors">
               ← Back to Chat
             </button>
           </Link>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-lg p-3 mb-4">
+        <div className="bg-white border border-gray-100 rounded-2xl p-3 mb-4 shadow-sm">
           <div className="flex gap-2">
             <input
               type="text"
@@ -243,27 +243,27 @@ export default function CalendarPage() {
                 if (e.key === 'Enter') handleQuickAdd();
               }}
               placeholder="Quick add — e.g. 'chemistry lab report due next Wednesday'"
-              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="flex-1 border border-gray-200 rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-brand/40 focus:border-brand"
             />
             <button
               onClick={handleQuickAdd}
               disabled={quickAddLoading || !quickAddText.trim()}
-              className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 rounded-md disabled:opacity-50"
+              className="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 rounded-full disabled:opacity-40 transition-colors"
             >
               {quickAddLoading ? '...' : 'Add'}
             </button>
           </div>
           {quickAddReply && (
-            <p className="text-sm text-gray-600 mt-2">{quickAddReply}</p>
+            <p className="text-sm text-gray-500 mt-2">{quickAddReply}</p>
           )}
         </div>
 
         <div className="flex items-center gap-3 mb-4 flex-wrap">
-          <button onClick={goToPrevious} className="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-100">←</button>
-          <button onClick={goToToday} className="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-100 text-sm">Today</button>
-          <button onClick={goToNext} className="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-100">→</button>
+          <button onClick={goToPrevious} className="px-3 py-1 bg-white border border-gray-200 rounded-full hover:bg-gray-50">←</button>
+          <button onClick={goToToday} className="px-3 py-1 bg-white border border-gray-200 rounded-full hover:bg-gray-50 text-sm">Today</button>
+          <button onClick={goToNext} className="px-3 py-1 bg-white border border-gray-200 rounded-full hover:bg-gray-50">→</button>
 
-          <span className="text-sm font-medium text-gray-700 ml-2">
+          <span className="font-mono-label text-sm text-gray-600 ml-2">
             {viewMode === 'month' && currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             {viewMode === 'week' && `Week of ${getWeekDates(currentDate)[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
             {viewMode === 'day' && currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
@@ -273,7 +273,7 @@ export default function CalendarPage() {
           {needsConfirmation.length > 0 && (
             <button
               onClick={() => setShowConfirmList(true)}
-              className="text-xs bg-yellow-100 text-yellow-800 border border-yellow-300 px-2.5 py-1 rounded-full hover:bg-yellow-200"
+              className="text-xs font-medium bg-priority-medium/15 text-priority-medium border border-priority-medium/40 px-2.5 py-1 rounded-full hover:bg-priority-medium/25"
             >
               ⏳ {needsConfirmation.length} need confirmation
             </button>
@@ -282,7 +282,7 @@ export default function CalendarPage() {
           {noDate.length > 0 && (
             <button
               onClick={() => setShowNoDateList(true)}
-              className="text-xs bg-gray-100 text-gray-600 border border-gray-300 px-2.5 py-1 rounded-full hover:bg-gray-200"
+              className="text-xs font-medium bg-gray-100 text-gray-500 border border-gray-200 px-2.5 py-1 rounded-full hover:bg-gray-200"
             >
               📌 {noDate.length} no date set
             </button>
@@ -291,7 +291,7 @@ export default function CalendarPage() {
           <select
             value={viewMode}
             onChange={(e) => setViewMode(e.target.value)}
-            className="ml-auto border border-gray-300 rounded-md px-3 py-1 text-sm bg-white"
+            className="ml-auto border border-gray-200 rounded-full px-3 py-1 text-sm bg-white"
           >
             <option value="day">Day</option>
             <option value="week">Week</option>
@@ -301,7 +301,7 @@ export default function CalendarPage() {
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-md mb-4">
+          <div className="p-3 bg-priority-high/10 border border-priority-high/30 text-priority-high rounded-md mb-4">
             ⚠️ {error}
           </div>
         )}
@@ -310,7 +310,7 @@ export default function CalendarPage() {
           <div className="mb-8">
             <div className="grid grid-cols-7 gap-1 mb-1">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-                <div key={d} className="text-xs font-medium text-gray-500 text-center py-1">{d}</div>
+                <div key={d} className="font-mono-label text-[11px] text-gray-400 text-center py-1">{d}</div>
               ))}
             </div>
             <div className="grid grid-cols-7 gap-1">
@@ -323,11 +323,11 @@ export default function CalendarPage() {
                 return (
                   <div
                     key={dateKey}
-                    className={`bg-white border rounded-md p-1.5 min-h-[90px] ${
-                      isToday ? 'border-blue-400 ring-1 ring-blue-200' : 'border-gray-200'
+                    className={`bg-white border rounded-xl p-1.5 min-h-[90px] ${
+                      isToday ? 'border-brand ring-1 ring-brand/20' : 'border-gray-100'
                     } ${!isCurrentMonth ? 'opacity-40' : ''}`}
                   >
-                    <div className={`text-xs mb-1 ${isToday ? 'text-blue-600 font-semibold' : 'text-gray-600'}`}>
+                    <div className={`font-mono-label text-xs mb-1 ${isToday ? 'text-brand font-semibold' : 'text-gray-500'}`}>
                       {date.getDate()}
                     </div>
                     <div className="space-y-0.5">
@@ -335,16 +335,15 @@ export default function CalendarPage() {
                         <button
                           key={i}
                           onClick={() => openTaskEditor(task)}
-                          className="w-full text-[10px] px-1 py-0.5 rounded bg-gray-50 hover:bg-blue-50 flex items-center gap-1 truncate text-left"
+                          className={`w-full text-[10px] pl-1.5 pr-1 py-0.5 rounded bg-gray-50 hover:bg-brand/5 border-l-2 ${priorityBorder(task.priority)} truncate text-left block`}
                         >
-                          <span className={`w-1 h-1 rounded-full flex-shrink-0 ${priorityDot(task.priority)}`} />
-                          <span className="truncate">{task.title}</span>
+                          {task.title}
                         </button>
                       ))}
                       {dayTasks.length > 3 && (
                         <button
                           onClick={() => openDayList(dateKey)}
-                          className="text-[10px] text-blue-500 hover:underline"
+                          className="text-[10px] text-brand hover:underline"
                         >
                           +{dayTasks.length - 3} more
                         </button>
@@ -365,9 +364,9 @@ export default function CalendarPage() {
               const isToday = dateKey === formatDateKey(new Date());
 
               return (
-                <div key={dateKey} className={`bg-white rounded-lg border p-3 min-h-[160px] ${isToday ? 'border-blue-400 ring-1 ring-blue-200' : 'border-gray-200'}`}>
-                  <div className="text-xs text-gray-400 mb-1">{date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                  <div className={`text-sm font-semibold mb-2 ${isToday ? 'text-blue-600' : 'text-gray-800'}`}>
+                <div key={dateKey} className={`bg-white rounded-xl border p-3 min-h-[160px] ${isToday ? 'border-brand ring-1 ring-brand/20' : 'border-gray-100'}`}>
+                  <div className="font-mono-label text-[11px] text-gray-400 mb-1">{date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                  <div className={`font-mono-label text-sm font-semibold mb-2 ${isToday ? 'text-brand' : 'text-ink'}`}>
                     {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </div>
                   <div className="space-y-1">
@@ -375,10 +374,9 @@ export default function CalendarPage() {
                       <button
                         key={i}
                         onClick={() => openTaskEditor(task)}
-                        className="w-full text-xs p-1.5 rounded bg-gray-50 hover:bg-blue-50 border border-gray-100 flex items-start gap-1 text-left"
+                        className={`w-full text-xs pl-2 pr-1.5 py-1.5 rounded bg-gray-50 hover:bg-brand/5 border-l-2 ${priorityBorder(task.priority)} text-left block text-gray-700`}
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full mt-1 flex-shrink-0 ${priorityDot(task.priority)}`} />
-                        <span className="text-gray-700">{task.title}</span>
+                        {task.title}
                       </button>
                     ))}
                   </div>
@@ -389,7 +387,7 @@ export default function CalendarPage() {
         )}
 
         {viewMode === 'day' && (
-          <div className="bg-white rounded-lg border border-gray-200 p-4 mb-8">
+          <div className="bg-white rounded-xl border border-gray-100 p-4 mb-8">
             {tasksForDate(formatDateKey(currentDate)).length === 0 ? (
               <p className="text-sm text-gray-400">No tasks on this day.</p>
             ) : (
@@ -398,11 +396,10 @@ export default function CalendarPage() {
                   <button
                     key={i}
                     onClick={() => openTaskEditor(task)}
-                    className="w-full p-3 rounded-md border border-gray-200 hover:bg-blue-50 flex items-center gap-2 text-left"
+                    className={`w-full p-3 rounded-lg border-l-4 ${priorityBorder(task.priority)} bg-gray-50 hover:bg-brand/5 flex items-center gap-2 text-left`}
                   >
-                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${priorityDot(task.priority)}`} />
-                    <span className="text-sm text-gray-800">{task.title}</span>
-                    <span className="text-xs text-gray-400 ml-auto">~{task.estimated_minutes} min</span>
+                    <span className="text-sm text-ink">{task.title}</span>
+                    <span className="font-mono-label text-xs text-gray-400 ml-auto">~{task.estimated_minutes} min</span>
                   </button>
                 ))}
               </div>
@@ -418,11 +415,11 @@ export default function CalendarPage() {
                 return d.getFullYear() === currentDate.getFullYear() && d.getMonth() === monthIndex;
               });
               return (
-                <div key={monthIndex} className="bg-white rounded-lg border border-gray-200 p-3">
-                  <div className="text-sm font-semibold text-gray-800 mb-1">
+                <div key={monthIndex} className="bg-white rounded-xl border border-gray-100 p-3">
+                  <div className="font-display text-sm font-semibold text-ink mb-1">
                     {new Date(currentDate.getFullYear(), monthIndex).toLocaleDateString('en-US', { month: 'long' })}
                   </div>
-                  <div className="text-xs text-gray-500">{monthTasks.length} task{monthTasks.length !== 1 ? 's' : ''}</div>
+                  <div className="font-mono-label text-xs text-gray-400">{monthTasks.length} task{monthTasks.length !== 1 ? 's' : ''}</div>
                 </div>
               );
             })}
@@ -432,9 +429,9 @@ export default function CalendarPage() {
 
       {dayListDate && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-gray-800">
+              <h3 className="font-display font-semibold text-ink">
                 {new Date(dayListDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
               </h3>
               <button onClick={closeDayList} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
@@ -444,11 +441,10 @@ export default function CalendarPage() {
                 <button
                   key={i}
                   onClick={() => selectTaskFromDayList(task)}
-                  className="w-full text-left p-3 rounded-md border border-gray-200 hover:bg-blue-50 flex items-center gap-2"
+                  className={`w-full text-left p-3 rounded-lg border-l-4 ${priorityBorder(task.priority)} bg-gray-50 hover:bg-brand/5 flex items-center gap-2`}
                 >
-                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${priorityDot(task.priority)}`} />
-                  <span className="text-sm text-gray-800">{task.title}</span>
-                  <span className="text-xs text-gray-400 ml-auto">~{task.estimated_minutes} min</span>
+                  <span className="text-sm text-ink">{task.title}</span>
+                  <span className="font-mono-label text-xs text-gray-400 ml-auto">~{task.estimated_minutes} min</span>
                 </button>
               ))}
             </div>
@@ -458,21 +454,21 @@ export default function CalendarPage() {
 
       {showConfirmList && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-gray-800">⏳ Needs your confirmation</h3>
+              <h3 className="font-display font-semibold text-ink">⏳ Needs your confirmation</h3>
               <button onClick={() => setShowConfirmList(false)} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
             </div>
             <div className="space-y-4">
               {confirmGroups.map((group, gi) => (
                 <div key={gi}>
-                  <p className="text-xs text-gray-500 mb-1 truncate">{group.conversationTitle}</p>
+                  <p className="font-mono-label text-[11px] text-gray-400 mb-1 truncate">{group.conversationTitle}</p>
                   <div className="space-y-1.5">
                     {group.tasks.map((task, i) => (
                       <button
                         key={i}
                         onClick={() => openTaskEditor(task)}
-                        className="w-full text-left p-2.5 rounded-md bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 text-sm"
+                        className="w-full text-left p-2.5 rounded-lg bg-priority-medium/10 border-l-4 border-l-priority-medium hover:bg-priority-medium/20 text-sm text-ink"
                       >
                         {task.title}
                       </button>
@@ -487,9 +483,9 @@ export default function CalendarPage() {
 
       {showNoDateList && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-gray-800">📌 No date set</h3>
+              <h3 className="font-display font-semibold text-ink">📌 No date set</h3>
               <button onClick={() => setShowNoDateList(false)} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
             </div>
             <div className="space-y-1.5">
@@ -497,7 +493,7 @@ export default function CalendarPage() {
                 <button
                   key={i}
                   onClick={() => openTaskEditor(task)}
-                  className="w-full text-left p-2.5 rounded-md bg-gray-50 border border-gray-200 hover:bg-gray-100 text-sm"
+                  className="w-full text-left p-2.5 rounded-lg bg-gray-50 border-l-4 border-l-gray-300 hover:bg-gray-100 text-sm text-ink"
                 >
                   {task.title}
                 </button>
@@ -509,11 +505,11 @@ export default function CalendarPage() {
 
       {selectedTask && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5">
+          <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-5">
             <div className="flex justify-between items-start mb-3">
               <div>
-                <h3 className="font-semibold text-gray-800">{selectedTask.title}</h3>
-                <p className="text-xs text-gray-400 mt-1">
+                <h3 className="font-display font-semibold text-ink">{selectedTask.title}</h3>
+                <p className="font-mono-label text-xs text-gray-400 mt-1">
                   Due {selectedTask.deadline_label || selectedTask.deadline}
                 </p>
               </div>
@@ -521,7 +517,7 @@ export default function CalendarPage() {
             </div>
 
             {editReply && (
-              <div className="text-sm bg-blue-50 border border-blue-100 rounded-md p-2 mb-3 text-gray-700">
+              <div className="text-sm bg-brand/5 border border-brand/20 rounded-lg p-2 mb-3 text-ink">
                 {editReply}
               </div>
             )}
@@ -535,12 +531,12 @@ export default function CalendarPage() {
                   if (e.key === 'Enter') handleEditSend();
                 }}
                 placeholder="e.g. yes, that's correct — or move this to Friday"
-                className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="flex-1 border border-gray-200 rounded-full px-3 py-2 text-sm focus:ring-2 focus:ring-brand/40 focus:border-brand"
               />
               <button
                 onClick={handleEditSend}
                 disabled={editLoading || !editText.trim()}
-                className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 rounded-md disabled:opacity-50"
+                className="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 rounded-full disabled:opacity-40 transition-colors"
               >
                 {editLoading ? '...' : 'Send'}
               </button>
