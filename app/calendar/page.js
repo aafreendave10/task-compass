@@ -35,6 +35,18 @@ function getMonthGridDates(currentDate) {
   return dates;
 }
 
+function groupByConversation(tasks) {
+  const groups = {};
+  tasks.forEach((t) => {
+    const key = t.conversationId;
+    if (!groups[key]) {
+      groups[key] = { conversationTitle: t.conversationTitle, tasks: [] };
+    }
+    groups[key].tasks.push(t);
+  });
+  return Object.values(groups);
+}
+
 export default function CalendarPage() {
   const { isLoaded, isSignedIn } = useUser();
   const [confirmed, setConfirmed] = useState([]);
@@ -51,6 +63,9 @@ export default function CalendarPage() {
   const [quickAddText, setQuickAddText] = useState('');
   const [quickAddLoading, setQuickAddLoading] = useState(false);
   const [quickAddReply, setQuickAddReply] = useState('');
+  const [dayListDate, setDayListDate] = useState(null);
+  const [showConfirmList, setShowConfirmList] = useState(false);
+  const [showNoDateList, setShowNoDateList] = useState(false);
 
   const fetchCalendar = async () => {
     try {
@@ -110,6 +125,17 @@ export default function CalendarPage() {
     setSelectedTask(task);
     setEditText('');
     setEditReply('');
+    setShowConfirmList(false);
+    setShowNoDateList(false);
+    setDayListDate(null);
+  };
+
+  const openDayList = (dateKey) => setDayListDate(dateKey);
+  const closeDayList = () => setDayListDate(null);
+
+  const selectTaskFromDayList = (task) => {
+    setDayListDate(null);
+    openTaskEditor(task);
   };
 
   const closeTaskEditor = () => {
@@ -193,10 +219,12 @@ export default function CalendarPage() {
     );
   }
 
+  const confirmGroups = groupByConversation(needsConfirmation);
+
   return (
     <main className="min-h-screen bg-gray-50 py-8 px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-4">
           <h1 className="text-2xl font-bold text-gray-800">🗓️ Your Calendar</h1>
           <Link href="/">
             <button className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
@@ -230,7 +258,7 @@ export default function CalendarPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-4 flex-wrap">
           <button onClick={goToPrevious} className="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-100">←</button>
           <button onClick={goToToday} className="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-100 text-sm">Today</button>
           <button onClick={goToNext} className="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-100">→</button>
@@ -241,6 +269,24 @@ export default function CalendarPage() {
             {viewMode === 'day' && currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
             {viewMode === 'year' && currentDate.getFullYear()}
           </span>
+
+          {needsConfirmation.length > 0 && (
+            <button
+              onClick={() => setShowConfirmList(true)}
+              className="text-xs bg-yellow-100 text-yellow-800 border border-yellow-300 px-2.5 py-1 rounded-full hover:bg-yellow-200"
+            >
+              ⏳ {needsConfirmation.length} need confirmation
+            </button>
+          )}
+
+          {noDate.length > 0 && (
+            <button
+              onClick={() => setShowNoDateList(true)}
+              className="text-xs bg-gray-100 text-gray-600 border border-gray-300 px-2.5 py-1 rounded-full hover:bg-gray-200"
+            >
+              📌 {noDate.length} no date set
+            </button>
+          )}
 
           <select
             value={viewMode}
@@ -296,7 +342,12 @@ export default function CalendarPage() {
                         </button>
                       ))}
                       {dayTasks.length > 3 && (
-                        <div className="text-[10px] text-gray-400">+{dayTasks.length - 3} more</div>
+                        <button
+                          onClick={() => openDayList(dateKey)}
+                          className="text-[10px] text-blue-500 hover:underline"
+                        >
+                          +{dayTasks.length - 3} more
+                        </button>
                       )}
                     </div>
                   </div>
@@ -377,34 +428,84 @@ export default function CalendarPage() {
             })}
           </div>
         )}
-
-        {needsConfirmation.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-sm font-semibold text-gray-700 mb-2">⏳ Needs your confirmation ({needsConfirmation.length})</h2>
-            <div className="space-y-2">
-              {needsConfirmation.map((task, i) => (
-                <div key={i} className="bg-yellow-50 border border-yellow-200 rounded-md p-3 text-sm">
-                  <span className="font-medium text-gray-800">{task.title}</span>
-                  <span className="text-gray-500 ml-2">— go to "{task.conversationTitle}" to confirm</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {noDate.length > 0 && (
-          <div>
-            <h2 className="text-sm font-semibold text-gray-700 mb-2">📌 No date set ({noDate.length})</h2>
-            <div className="space-y-2">
-              {noDate.map((task, i) => (
-                <div key={i} className="bg-white border border-gray-200 rounded-md p-3 text-sm">
-                  <span className="font-medium text-gray-800">{task.title}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
+
+      {dayListDate && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-gray-800">
+                {new Date(dayListDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+              </h3>
+              <button onClick={closeDayList} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+            </div>
+            <div className="space-y-2">
+              {tasksForDate(dayListDate).map((task, i) => (
+                <button
+                  key={i}
+                  onClick={() => selectTaskFromDayList(task)}
+                  className="w-full text-left p-3 rounded-md border border-gray-200 hover:bg-blue-50 flex items-center gap-2"
+                >
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${priorityDot(task.priority)}`} />
+                  <span className="text-sm text-gray-800">{task.title}</span>
+                  <span className="text-xs text-gray-400 ml-auto">~{task.estimated_minutes} min</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showConfirmList && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-gray-800">⏳ Needs your confirmation</h3>
+              <button onClick={() => setShowConfirmList(false)} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+            </div>
+            <div className="space-y-4">
+              {confirmGroups.map((group, gi) => (
+                <div key={gi}>
+                  <p className="text-xs text-gray-500 mb-1 truncate">{group.conversationTitle}</p>
+                  <div className="space-y-1.5">
+                    {group.tasks.map((task, i) => (
+                      <button
+                        key={i}
+                        onClick={() => openTaskEditor(task)}
+                        className="w-full text-left p-2.5 rounded-md bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 text-sm"
+                      >
+                        {task.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showNoDateList && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-5 max-h-[80vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-gray-800">📌 No date set</h3>
+              <button onClick={() => setShowNoDateList(false)} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+            </div>
+            <div className="space-y-1.5">
+              {noDate.map((task, i) => (
+                <button
+                  key={i}
+                  onClick={() => openTaskEditor(task)}
+                  className="w-full text-left p-2.5 rounded-md bg-gray-50 border border-gray-200 hover:bg-gray-100 text-sm"
+                >
+                  {task.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {selectedTask && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4">
@@ -433,7 +534,7 @@ export default function CalendarPage() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleEditSend();
                 }}
-                placeholder="e.g. move this to Friday"
+                placeholder="e.g. yes, that's correct — or move this to Friday"
                 className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
               <button

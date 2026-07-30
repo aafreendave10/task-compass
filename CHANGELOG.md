@@ -4,12 +4,25 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+## V3 — Calendar confirmation/no-date UX fix
+
+- Replaced full-width "Needs confirmation" banner and "No date set" section
+  with small clickable pill badges next to the month/week/day label —
+  calendar grid stays at the top, not pushed down.
+- Grouped "needs confirmation" tasks by conversation instead of listing
+  each sub-task with a repeated identical conversation title.
+- Clicking any task in either popup opens the same edit box already used
+  for calendar tasks — resolves the "go to X to confirm" dead end by
+  letting the user respond directly, right there.
+- Added click-to-view day list for days with 4+ tasks ("+N more" is now
+  clickable), each task opens the same edit popup.
+  
 ## V3 — Lecture placeholder
 
 - Added disabled "Lecture" pill to the home page mode switcher and a
   disabled "Lecture" item in the sidebar, both labeled "Coming soon."
   No functionality yet — full build deferred to V4 per earlier decision.
-  
+
 ## V3 — Assignment mode + Quick Add calendar bar
 
 - Added buildAssignmentPrompt() to conversations/route.js — breaks a single
