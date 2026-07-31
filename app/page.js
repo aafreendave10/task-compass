@@ -102,8 +102,7 @@ export default function Home() {
     <div className="flex h-screen w-full">
       <Sidebar key={sidebarKey} onSelectHistory={handleSelectConversation} onNewChat={handleNewChat} />
       <main className="flex-1 flex flex-col overflow-hidden bg-paper">
-        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-white">
-          <h1 className="font-display text-2xl font-bold text-ink">📚 Task Compass</h1>
+        <div className="flex justify-end items-center px-6 py-3 border-b border-gray-100 bg-white">
           <div className="flex gap-3 items-center">
             {!isSignedIn ? (
               <>
@@ -117,7 +116,24 @@ export default function Home() {
             ) : (
               <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-500">Welcome, {user?.firstName}!</span>
-                <UserButton afterSignOutUrl="/" />
+                <div className="relative inline-flex" style={{ width: 32, height: 32 }}>
+                  <UserButton
+                    afterSignOutUrl="/"
+                    appearance={{
+                      elements: {
+                        userButtonAvatarBox: '!w-8 !h-8 !bg-white !border !border-gray-200',
+                        userButtonAvatarImage: 'hidden',
+                        userPreviewAvatarBox: '!w-8 !h-8 !bg-white !border !border-gray-200',
+                        userPreviewAvatarImage: 'hidden',
+                      },
+                    }}
+                  />
+                  <span
+                    className="absolute inset-0 flex items-center justify-center text-ink text-sm font-semibold pointer-events-none"
+                  >
+                    {user?.firstName?.[0]?.toUpperCase() || '?'}
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -192,10 +208,10 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="border-t border-gray-100 bg-white px-4 py-4">
-          <div className="max-w-3xl mx-auto flex gap-2">
+        <div className="border-t border-gray-100 bg-white px-4 py-3">
+          <div className="max-w-3xl mx-auto relative">
             <textarea
-              rows="2"
+              rows="1"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => {
@@ -205,14 +221,18 @@ export default function Home() {
                 }
               }}
               placeholder={mode === 'syllabus' ? 'Paste your syllabus, or ask a follow-up...' : 'Describe the assignment, or ask a follow-up...'}
-              className="flex-1 border border-gray-200 rounded-2xl p-3 focus:ring-2 focus:ring-brand/40 focus:border-brand text-ink resize-none"
+              className="w-full border border-brand/40 ring-2 ring-brand/20 rounded-2xl py-2.5 pl-4 pr-12 text-ink resize-none focus:ring-2 focus:ring-brand/40 focus:border-brand focus:outline-none"
             />
             <button
               onClick={handleSend}
               disabled={loading || !inputText.trim()}
-              className="bg-brand hover:bg-brand-dark text-white font-medium px-6 rounded-2xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-brand hover:bg-brand-dark text-white rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Send"
             >
-              Send
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
             </button>
           </div>
         </div>

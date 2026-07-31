@@ -88,6 +88,11 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
     }
   };
 
+  const typeBadge = (type) => {
+    if (type === 'assignment') return { letter: 'A', label: 'Assignment' };
+    return { letter: 'S', label: 'Syllabus' };
+  };
+
   if (!isSignedIn) {
     return (
       <div className="w-72 bg-white border-r border-gray-100 h-screen p-4 flex flex-col">
@@ -154,17 +159,18 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
             <span className="text-xs">Paste a syllabus to start one.</span>
           </div>
         ) : (
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {conversationsList.map((item) => {
               const isRenaming = renamingId === item.id;
+              const badge = typeBadge(item.type);
 
               return (
                 <div
                   key={item.id}
-                  className="group relative w-full text-left p-3 rounded-xl hover:bg-brand/5 transition-colors border border-transparent hover:border-brand/20"
+                  className="group relative w-full flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-brand/5 transition-colors"
                 >
                   {isRenaming ? (
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 w-full">
                       <input
                         type="text"
                         value={renameValue}
@@ -181,21 +187,17 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
                     </div>
                   ) : (
                     <>
-                      <button onClick={() => onSelectHistory(item)} className="w-full text-left">
-                        <div className="text-sm font-medium text-ink truncate pr-10">
-                          {item.title || 'Untitled conversation'}
-                        </div>
-                        <div className="font-mono-label text-[10px] uppercase tracking-wide text-brand/70 mt-1">{item.type}</div>
-                        <div className="font-mono-label text-[10px] text-gray-400 mt-1">
-                          {new Date(item.createdAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </div>
+                      <span
+                        title={badge.label}
+                        className="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded-full bg-brand/10 text-brand font-mono-label text-[10px] font-medium"
+                      >
+                        {badge.letter}
+                      </span>
+                      <button onClick={() => onSelectHistory(item)} className="flex-1 text-left truncate text-sm text-ink">
+                        {item.title || 'Untitled conversation'}
                       </button>
 
-                      <div className="absolute top-2 right-2 hidden group-hover:flex gap-1">
+                      <div className="hidden group-hover:flex gap-1 flex-shrink-0">
                         <button onClick={() => startRename(item)} className="text-xs text-gray-400 hover:text-brand p-1" title="Rename">✏️</button>
                         <button onClick={() => handleDelete(item.id)} className="text-xs text-gray-400 hover:text-priority-high p-1" title="Delete">🗑️</button>
                       </div>

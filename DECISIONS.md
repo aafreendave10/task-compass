@@ -4,6 +4,22 @@ Format for each entry: Decision / Context / Options Considered / Chosen Option /
 
 ---
 
+## Decision: Custom account avatar limited to trigger button only
+- Context: wanted a custom "first initial" avatar instead of Google's photo.
+  Trigger button (always in a fixed position) accepts a reliable CSS overlay.
+  The account popover is rendered in a dynamic portal by Clerk, not a fixed
+  page position, so the same overlay trick can't be reliably applied there.
+- Options: keep letter on trigger only, blank on popover; revert everything
+  to default Clerk/Google avatar for full consistency; build a true custom
+  avatar via Clerk webhook (separate V4 feature).
+- Chosen option: keep the letter overlay on the trigger button only.
+  Popover stays blank for now.
+- Reason: good enough visual improvement for the main visible element,
+  without chasing diminishing returns on a Clerk-internal component we
+  don't fully control.
+- Impact: real custom avatars (server-set on signup, works everywhere)
+  remain a separate V4 feature via Clerk webhook, not attempted today.
+  
 ## Decision: Calendar editing — AI chat-edit first, manual direct-edit deferred
 - Context: considered building both a "type to edit" AI box and a
   click-to-manually-edit interface on the calendar page.
