@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
+import Logo from '@/components/Logo';
 
-export default function Sidebar({ onSelectHistory, onNewChat }) {
+export default function Sidebar({ onSelectHistory, onNewChat, isOpen, onClose }) {
   const { isSignedIn } = useUser();
   const [conversationsList, setConversationsList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -93,42 +94,30 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
     return { letter: 'S', label: 'Syllabus' };
   };
 
-  if (!isSignedIn) {
-    return (
-      <div className="w-72 bg-white border-r border-gray-100 h-screen p-4 flex flex-col">
-        <div className="mb-6">
-          <h2 className="font-display text-lg font-bold text-ink">📚 Task Compass</h2>
-        </div>
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm text-gray-400 text-center">
-            Sign in to save and view your history.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="w-72 bg-white border-r border-gray-100 h-screen p-4 flex flex-col">
-        <div className="mb-6">
-          <h2 className="font-display text-lg font-bold text-ink">📚 Task Compass</h2>
-        </div>
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm text-gray-400">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-72 bg-white border-r border-gray-100 h-screen p-4 flex flex-col">
-      <div className="mb-6">
-        <Link href="/">
-          <h2 className="font-display text-lg font-bold text-ink hover:text-brand cursor-pointer">
-            📚 Task Compass
-          </h2>
+  const sidebarContent = (
+    <div className="flex flex-col h-full p-4">
+      {/* Sidebar Header with Toggle Icon on the Far Right */}
+      <div className="mb-6 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2">
+          <Logo className="w-6 h-6 flex-shrink-0" />
+          <span className="font-display text-lg font-bold text-ink hover:text-brand cursor-pointer">
+            Task Compass
+          </span>
         </Link>
+
+        {/* Sidebar Toggle Button on the very right */}
+        <button
+          onClick={onClose}
+          className="p-1.5 text-gray-500 hover:text-ink hover:bg-gray-100 rounded-lg focus:outline-none transition-colors"
+          aria-label="Collapse Sidebar"
+          title="Collapse Sidebar"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
       </div>
 
       <div className="mb-6 space-y-1">
@@ -146,13 +135,15 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
       <p className="font-mono-label text-[11px] tracking-wide uppercase text-gray-400 mb-2 px-1">Your conversations</p>
 
       <div className="flex-1 overflow-y-auto">
-        {error && (
+        {!isSignedIn ? (
+          <p className="text-sm text-gray-400 text-center mt-8">Sign in to save and view your history.</p>
+        ) : loading ? (
+          <p className="text-sm text-gray-400 text-center mt-8">Loading...</p>
+        ) : error ? (
           <div className="text-sm text-priority-high bg-priority-high/10 p-2 rounded-md mb-4">
             ⚠️ {error}
           </div>
-        )}
-
-        {conversationsList.length === 0 ? (
+        ) : conversationsList.length === 0 ? (
           <div className="text-sm text-gray-400 text-center mt-8">
             No conversations yet.
             <br />
@@ -193,7 +184,10 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
                       >
                         {badge.letter}
                       </span>
-                      <button onClick={() => onSelectHistory(item)} className="flex-1 text-left truncate text-sm text-ink">
+                      <button 
+                        onClick={() => onSelectHistory(item)} 
+                        className="flex-1 text-left truncate text-sm text-ink"
+                      >
                         {item.title || 'Untitled conversation'}
                       </button>
 
@@ -219,5 +213,27 @@ export default function Sidebar({ onSelectHistory, onNewChat }) {
         </button>
       </div>
     </div>
+  );
+
+  return (
+    <>
+      {/* Mobile Dark Overlay Backdrop */}
+      {isOpen && (
+        <div 
+          onClick={onClose} 
+          className="fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity" 
+        />
+      )}
+
+      {/* Collapsible Sidebar Drawer */}
+      <aside 
+        className={`
+          fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-gray-100 transition-all duration-300 ease-in-out h-screen
+          ${isOpen ? 'translate-x-0 shadow-xl md:shadow-none md:relative' : '-translate-x-full md:-ml-72'}
+        `}
+      >
+        {sidebarContent}
+      </aside>
+    </>
   );
 }

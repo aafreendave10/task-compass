@@ -8,17 +8,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: '#F6F7F2',
-        ink: '#14171A',
+        paper: '#F4F2ED',
+        ink: '#1B1B24',
         brand: {
-          DEFAULT: '#5B5FEF',
-          dark: '#4548C7',
+          DEFAULT: '#3A3B6B',
+          dark: '#2C2D52',
+          soft: '#A8AEDB',
         },
-        highlight: '#D6FF3F',
         priority: {
-          high: '#FF4D6D',
-          medium: '#FFB020',
-          low: '#2BC48A',
+          high: '#C4574A',
+          medium: '#C99A4A',
+          low: '#7C87A6',
         },
       },
     },

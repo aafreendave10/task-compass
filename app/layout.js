@@ -7,8 +7,15 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono' });
 
 export const metadata = {
-  title: 'Task Compass',
-  description: 'Paste your syllabus. Get your weekly game plan in 5 seconds.',
+  title: 'Task Compass — AI Academic Planner for Students',
+  description: 'Turn dense course syllabi and assignments into clear, prioritized weekly plans in seconds.',
+  openGraph: {
+    title: 'Task Compass — AI Academic Planner for Students',
+    description: 'Turn dense course syllabi and assignments into clear, prioritized weekly plans in seconds.',
+    url: 'https://task-compass-nine.vercel.app',
+    siteName: 'Task Compass',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({ children }) {

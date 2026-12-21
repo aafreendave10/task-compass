@@ -52,21 +52,29 @@ Last updated: after v2 stabilization fixes + documentation cleanup
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY
 
 ## Working Features
-- Syllabus paste → decode → prioritized task list grouped by day
-- Sign in/up, auto-save on decode when signed in
-- Sidebar history list + click-to-reload
-- History page with relative dates
-- New Chat reset
-- Copy All Tasks to clipboard
+✅ Chat-based interface (message thread)
+✅ Syllabus mode (extract tasks from course material)
+✅ Assignment mode (break single assignment into steps)
+✅ Conversation history (rename, delete, reload)
+✅ Calendar view (Day/Week/Month/Year, quick-add bar)
+✅ File upload (text, PDF, DOCX files)
+✅ Mode switching mid-conversation
+✅ Floating input box (Claude-style, responsive, max 5-6 lines with scrollbar)
+✅ AI clarifying questions (ambiguous dates/titles)
+✅ Task prioritization (High/Medium/Low)
+✅ Sidebar (persistent, solid white, clean)
 
-## Known Gaps / Not Yet Built
-- Assignment tab (UI present, disabled, no functionality) — deferred to V4
-- Lecture tab (same as above) — deferred to V4
-- No calendar view yet — planned for V3
-- No inline AI clarifying-question flow yet — planned for V3
-- No manual delete for old/broken history entries — planned, not yet built
-- Missing-task extraction issue — unresolved, needs reproduction with
-  real input before a fix can be designed
+## Known Issues / Not Yet Built
+❌ Landing page — currently empty, needs redesign (simple headline + visual + CTA + 3 bullets)
+❌ Favicon / browser tab title image
+❌ Google Analytics integration
+❌ Vercel Analytics integration
+❌ Google Search Console submission (for SEO)
+❌ Lecture mode (full functionality) — deferred to V4
+❌ Dark mode — not yet built
+❌ Mobile optimization — basic responsive, full mobile experience deferred to V4
+❌ Dashboard/analytics for students — planned for V4
+❌ Batch operations (delete multiple conversations, bulk task actions) — V4
 
 ## Deployment
 - GitHub repo: Aafreen-git/task-compass
@@ -75,3 +83,19 @@ Last updated: after v2 stabilization fixes + documentation cleanup
   (task-compass-nine.vercel.app)
 - Vercel Toolbar disabled for both Preview and Production
 
+## Environment Variables
+Required:
+- `OPENAI_API_KEY` (actually Groq API key, despite the name)
+- `TURSO_DATABASE_URL`
+- `TURSO_AUTH_TOKEN`
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- `CLERK_SECRET_KEY`
+
+Optional:
+- `NEXT_PUBLIC_ANALYTICS_ID` (for Google Analytics, not yet implemented)
+
+## Known Quirks / Tech Debt
+1. Environment variable named `OPENAI_API_KEY` but calls Groq (documented, but confusing)
+2. `histories` table (V2 legacy) still exists but unused in V3 UI
+3. PDF reading currently uses browser's `file.text()` method (works for text-based PDFs, fails on scanned images)
+4. Mode switching mid-conversation works, but UI doesn't persist the mode change indication in history

@@ -4,6 +4,60 @@ Format: newest entries at the top. Only meaningful, completed work is
 recorded here — not trivial actions, and never unfinished work marked
 as done.
 
+
+## V3 — Current (ongoing improvements)
+
+### Landing Page Redesign (In Progress)
+- Research phase: gathering inspiration from student dashboard landing pages
+- Plan: simple headline + visual example + one CTA + 3 bullets (no empty space)
+- Not yet started: actual design/build
+
+### Input Box & UX (Completed)
+- Replaced top toggle with dropdown menu (plus icon in input area)
+- Mode selector moved to right side of input box (next to send button)
+- Input box styled as floating Claude-like box (white rounded border, minimal)
+- Disclaimer text moved below input ("Task Compass is AI and can make mistakes...")
+- Chat area centered on screen
+
+### File Upload (Completed)
+- Added plus icon (+) in input area that opens dropdown menu
+- Menu option: "Upload from Computer"
+- Supports: .txt, .pdf, .docx, .doc
+- File content is read and inserted into textarea
+- Error handling for unreadable files
+
+### Character Minimum Lowered (Completed)
+- Changed from 10 characters to 3
+- Now "Hey" is a valid message
+
+### Bug Fixes (Completed)
+- Mode toggle now always visible (not hidden after first message)
+- Clerk sign-up no longer requires username/phone
+- Fixed "Unauthorized" error (users can now properly sign up and use app)
+- Sidebar is solid white (no fade effects)
+- Input area no longer limited to white bar at bottom (now floating)
+
+### Assignment Mode + Quick Add (Completed in earlier V3 phase)
+- `buildAssignmentPrompt()` breaks single assignment into sub-task sequence
+- Mode toggle in empty-state chat screen
+- Hidden Quick Add conversation per user for fast calendar additions
+- Quick Add bar pinned to Calendar page
+
+### Calendar View (Completed in earlier V3 phase)
+- Day/Week/Month/Year view modes
+- Month as default (Google Calendar-style grid)
+- Tasks split into: confirmed (real date), needsConfirmation, noDate
+- Previous/Next/Today navigation
+- Task edit popup (routes through conversation)
+
+### AI Clarifying Questions (Completed in earlier V3 phase)
+- AI receives today's date as context
+- Converts relative day names to YYYY-MM-DD
+- Asks clarifying questions for ambiguous dates
+- Asks for missing subject/class info for vague task titles
+- Explicit examples in prompts to teach AI the difference
+
+
 ## V3 — Calendar confirmation/no-date UX fix
 
 - Replaced full-width "Needs confirmation" banner and "No date set" section

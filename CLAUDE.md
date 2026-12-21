@@ -9,17 +9,18 @@ and stay in control of their own learning — not an AI homework-answering tool.
 
 ## Version Strategy
 - **V1** — FROZEN. Never modify, delete, refactor, or touch without explicit instruction.
-- **V2** — CURRENT. Stabilize and improve in place. Do not rebuild from scratch.
-- **V3** — NEXT PHASE. Only begin once V2 is confirmed stable and readiness gate is met.
-- **V4** — FUTURE VISION. Not being implemented. Do not build V4 features early
-  unless explicitly promoted into the V3 roadmap.
+- **V2** — STABLE. Core features working, bugs fixed.
+- **V3** — CURRENT. Chat interface, calendar, file upload, mode switching. Live in production.
+- **V4** — FUTURE. Full Lecture mode, advanced features, dashboard redesign.
 
 ## Tech Stack (current, do not replace without approval)
-- Next.js + React
-- Tailwind CSS
-- Clerk (authentication)
-- Turso (database) + Drizzle ORM
-- Groq (AI/LLM calls)
+- Next.js 14+ (App Router)
+- React 19+
+- Tailwind CSS 3.4+
+- Clerk (@clerk/nextjs 7.6+) — authentication
+- Turso (@libsql/client 0.17+) — database
+- Drizzle ORM 0.45+ — database layer
+- Groq (llama-3.3-70b-versatile) — AI/LLM calls via OpenAI-compatible SDK
 
 ## Operating Rules
 1. **Never assume a step was completed.** Always wait for confirmation
@@ -34,14 +35,12 @@ and stay in control of their own learning — not an AI homework-answering tool.
 6. **Explain in plain language.** Assume no prior professional dev experience;
    briefly define technical terms when used.
 7. **If two pieces of guidance conflict, stop and flag it** — don't silently pick one.
+8. **Explain code before writing it.** Walk through logic, don't just hand finished code.
 
-## Development Order
-A. Documentation foundation (current phase)
-B. Audit current V2 app (read-only, no changes yet)
-C. Document actual current state
-D. Identify bugs/gaps
-E. Plan V2 stabilization
-F. Implement V2 fixes one at a time
-G. Test V2
-H. Confirm V2 stable
-I–L. Move into V3 only after the above is solid
+## Development Branch Strategy
+- **main** = FROZEN V1. Never touch.
+- **v2** = Stable. Bug fixes only.
+- **v3** = Current active branch. New features and improvements here.
+- **v4** = Future. Branch when V3 is complete and stable.
+
+Each version branches from the previous version's branch.
